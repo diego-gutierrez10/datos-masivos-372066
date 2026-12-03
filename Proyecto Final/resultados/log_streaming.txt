@@ -1,0 +1,794 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/01 09:11:12 WARN Utils: Your hostname, MacBook-Air-de-Diego.local, resolves to a loopback address: 127.0.0.1; using 192.168.100.18 instead (on interface en0)
+26/12/01 09:11:12 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+:: loading settings :: url = jar:file:/Users/diego/.pyenv/versions/3.12.13/lib/python3.12/site-packages/pyspark/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /Users/diego/.ivy2.5.2/cache
+The jars for the packages stored in: /Users/diego/.ivy2.5.2/jars
+org.apache.spark#spark-sql-kafka-0-10_2.13 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-881b3f05-05fa-4515-981b-427e807d764e;1.0
+	confs: [default]
+	found org.apache.spark#spark-sql-kafka-0-10_2.13;4.3.0 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.3.0 in central
+	found org.apache.kafka#kafka-clients;3.9.2 in central
+	found at.yawk.lz4#lz4-java;1.11.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.8 in central
+	found org.slf4j#slf4j-api;2.0.17 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.5.0 in central
+	found org.apache.hadoop#hadoop-client-api;3.5.0 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 in central
+	found org.apache.commons#commons-pool2;2.13.1 in central
+:: resolution report :: resolve 124ms :: artifacts dl 3ms
+	:: modules in use:
+	at.yawk.lz4#lz4-java;1.11.0 from central in [default]
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	org.apache.commons#commons-pool2;2.13.1 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.5.0 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.5.0 from central in [default]
+	org.apache.kafka#kafka-clients;3.9.2 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.13;4.3.0 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.3.0 from central in [default]
+	org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.17 from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.8 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   11  |   0   |   0   |   0   ||   11  |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-881b3f05-05fa-4515-981b-427e807d764e
+	confs: [default]
+	0 artifacts copied, 11 already retrieved (0kB/2ms)
+26/12/01 09:11:12 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+/Users/diego/.pyenv/versions/3.12.13/lib/python3.12/site-packages/pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+26/12/01 09:11:15 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/01 09:11:15 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/01 09:11:15 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/01 09:11:15 WARN MicroBatchExecution: Disabling AQE since AQE is not supported in stateful workloads.
+26/12/01 09:11:15 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/01 09:11:15 WARN MicroBatchExecution: Disabling AQE since AQE is not supported in stateful workloads.
+26/12/01 09:11:16 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[Stage 0:>                                                          (0 + 3) / 3]                                                                                ¡Bienvenido! Spark 4.3.0 listo para leer de Kafka.
+[silver] lote 2: 1854 filas, 1957.8 filas/s procesadas.
+[silver] lote 4: 1886 filas, 1987.4 filas/s procesadas.
+[silver] lote 6: 2524 filas, 3351.9 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+[silver] lote 8: 2018 filas, 3148.2 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+[silver] lote 10: 2052 filas, 1901.8 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+[silver] lote 12: 1814 filas, 2056.7 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+[silver] lote 14: 1650 filas, 2700.5 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+[silver] lote 16: 1918 filas, 1451.9 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [eswiki] Anotop at: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [eswiki] Anotop at: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [eswiki] Anotop at: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [eswiki] Anotop at: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [eswiki] Anotop at: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [eswiki] Anotop at: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+[silver] lote 18: 2384 filas, 4103.3 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Kremlin: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Kremlin: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Kremlin: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 22 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 22 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Kremlin: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Kremlin: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Kremlin: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 8 editores (posible_noticia)
+[silver] lote 20: 2098 filas, 3159.6 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Kremlin: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Kremlin: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Kremlin: 8 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Kremlin: 8 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 23 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Sanae Takaichi: 5 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Sanae Takaichi: 5 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Kremlin: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Kremlin: 8 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Kremlin: 8 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Kremlin: 8 ediciones de 4 editores (posible_vandalismo)
+[silver] lote 22: 2274 filas, 3281.4 filas/s procesadas.
+¡ALERTA! [eswiki] Anotop at: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [eswiki] Anotop at: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [eswiki] Anotop at: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Sanae Takaichi: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 21 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 22 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 10 editores (posible_noticia)
+[silver] lote 24: 2236 filas, 3881.9 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 8 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 22 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 21 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 23 ediciones de 17 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 12 editores (posible_noticia)
+[silver] lote 26: 1988 filas, 1833.9 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [eswiki] Anotop at: 7 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 23 ediciones de 17 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 8 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [eswiki] Anotop at: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [eswiki] Anotop at: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 7 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 8 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 25 ediciones de 19 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 15 editores (posible_noticia)
+[silver] lote 28: 2130 filas, 3491.8 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] List of programmes broadcast by Kana TV: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 22 ediciones de 18 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 6 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 6 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 9 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 21 ediciones de 17 editores (posible_noticia)
+¡ALERTA! [eswiki] Michael Caine: 8 ediciones de 5 editores (posible_noticia)
+[silver] lote 30: 2244 filas, 1895.3 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 21 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 23 ediciones de 17 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 23 ediciones de 18 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 25 ediciones de 19 editores (posible_noticia)
+[silver] lote 32: 2128 filas, 1896.6 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 24 ediciones de 18 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 21 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 22 ediciones de 17 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 26 ediciones de 20 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 23 ediciones de 17 editores (posible_noticia)
+[silver] lote 34: 2660 filas, 2628.5 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 23 ediciones de 18 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 24 ediciones de 18 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 6 ediciones de 4 editores (posible_noticia)
+[silver] lote 36: 2478 filas, 2173.7 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 24 ediciones de 19 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 25 ediciones de 19 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 21 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+[silver] lote 38: 1994 filas, 2318.6 filas/s procesadas.
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 8 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 7 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 8 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 8 ediciones de 4 editores (posible_noticia)
+[silver] lote 40: 2018 filas, 3346.6 filas/s procesadas.
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 6 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 9 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 7 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 8 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 9 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 7 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 10 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 21 ediciones de 17 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 6 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 8 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 9 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 10 ediciones de 4 editores (posible_noticia)
+[silver] lote 42: 2522 filas, 4148.0 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 17 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 8 editores (posible_noticia)
+[silver] lote 44: 2538 filas, 2301.0 filas/s procesadas.
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 8 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 7 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 9 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 6 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 10 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 22 ediciones de 18 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 11 editores (posible_noticia)
+[silver] lote 46: 2618 filas, 3713.5 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 17 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 21 ediciones de 18 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 23 ediciones de 19 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 15 editores (posible_noticia)
+[silver] lote 48: 2108 filas, 2193.5 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 23 ediciones de 20 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 17 editores (posible_noticia)
+¡ALERTA! [enwiki] Water conservation: 5 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Water conservation: 5 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 9 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Water conservation: 5 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 6 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 8 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 24 ediciones de 20 editores (posible_noticia)
+¡ALERTA! [enwiki] Water conservation: 5 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 6 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] The Delimitation (Second) Bill, 2026: 7 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 17 editores (posible_noticia)
+¡ALERTA! [enwiki] Water conservation: 5 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Water conservation: 5 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Water conservation: 5 ediciones de 4 editores (posible_vandalismo)[Stage 616:======================================>                  (2 + 1) / 3]                                                                                [Stage 759:>                                                        (0 + 3) / 3]                                                                                
+[silver] lote 50: 2574 filas, 2546.0 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 21 ediciones de 17 editores (posible_noticia)
+¡ALERTA! [enwiki] Water conservation: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Water conservation: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Water conservation: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 22 ediciones de 17 editores (posible_noticia)
+¡ALERTA! [enwiki] Water conservation: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Water conservation: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Water conservation: 6 ediciones de 4 editores (posible_vandalismo)
+[silver] lote 52: 2062 filas, 2251.1 filas/s procesadas.
+[silver] lote 54: 2122 filas, 2088.6 filas/s procesadas.
+¡ALERTA! [enwiki] Andre Drummond: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Andre Drummond: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Andre Drummond: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Andre Drummond: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Andre Drummond: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 13 editores (posible_noticia)
+[silver] lote 56: 1994 filas, 2348.6 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 18 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 22 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 21 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 22 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+[silver] lote 58: 2148 filas, 1679.4 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 21 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 23 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 22 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+[silver] lote 60: 2052 filas, 2223.2 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 23 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 19 ediciones de 13 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 24 ediciones de 16 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 7 editores (posible_noticia)
+[silver] lote 62: 2068 filas, 2473.7 filas/s procesadas.
+[silver] lote 64: 2134 filas, 3238.2 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 20 ediciones de 14 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 16 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 21 ediciones de 15 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+[silver] lote 66: 1936 filas, 1926.4 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 11 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 17 ediciones de 12 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+[silver] lote 68: 2044 filas, 1724.9 filas/s procesadas.
+[silver] lote 70: 0 filas, 0.0 filas/s procesadas.[Stage 1073:=====================================>                  (2 + 1) / 3]                                                                                
+[silver] lote 70: 0 filas, 0.0 filas/s procesadas.
+[silver] lote 70: 0 filas, 0.0 filas/s procesadas.
+[silver] lote 70: 0 filas, 0.0 filas/s procesadas.
+[silver] lote 70: 0 filas, 0.0 filas/s procesadas.
+[silver] lote 70: 2004 filas, 1490.0 filas/s procesadas.
+[silver] lote 72: 2450 filas, 3161.3 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+[silver] lote 74: 2062 filas, 2152.4 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+[silver] lote 76: 2384 filas, 2121.0 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 5 editores (posible_noticia)
+[silver] lote 78: 2036 filas, 1864.5 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 7 editores (posible_noticia)
+[silver] lote 80: 2140 filas, 4642.1 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 9 editores (posible_noticia)
+[silver] lote 82: 2040 filas, 3153.0 filas/s procesadas.
+¡ALERTA! [enwiki] Deaths in 2026: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Deaths in 2026: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Deaths in 2026: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Deaths in 2026: 5 ediciones de 4 editores (posible_noticia)
+[silver] lote 84: 2046 filas, 2415.6 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 13 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 14 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 15 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 7 editores (posible_noticia)
+[silver] lote 86: 2928 filas, 4560.7 filas/s procesadas.
+¡ALERTA! [enwiki] Deaths in 2026: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Deaths in 2026: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Deaths in 2026: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Deaths in 2026: 6 ediciones de 4 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Deaths in 2026: 5 ediciones de 3 editores (posible_vandalismo)
+[silver] lote 88: 2550 filas, 4775.3 filas/s procesadas.
+[silver] lote 90: 2512 filas, 3743.7 filas/s procesadas.
+[silver] lote 92: 3250 filas, 2683.7 filas/s procesadas.
+[silver] lote 94: 2414 filas, 3438.7 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 8 editores (posible_noticia)
+[silver] lote 96: 2052 filas, 2245.1 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+[silver] lote 98: 2098 filas, 3878.0 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)[Stage 1249:=====================================>                  (2 + 1) / 3]                                                                                [Stage 1348:=====================================>                  (2 + 1) / 3]                                                                                [Stage 1403:=====================================>                  (2 + 1) / 3]                                                                                [Stage 1447:>                                                       (0 + 3) / 3]                                                                                26/12/01 10:26:16 WARN DAGScheduler: Failed to cancel job group 5311da0b-0b23-481f-bac8-f7816c967918. Cannot find active jobs for it.
+26/12/01 10:26:16 WARN DAGScheduler: Failed to cancel job group 5311da0b-0b23-481f-bac8-f7816c967918. Cannot find active jobs for it.
+26/12/01 10:26:16 WARN DAGScheduler: Failed to cancel job group 0136f731-ce28-46f9-940d-e90efb72c648. Cannot find active jobs for it.
+26/12/01 10:26:16 WARN DAGScheduler: Failed to cancel job group 0136f731-ce28-46f9-940d-e90efb72c648. Cannot find active jobs for it.
+26/12/01 10:26:16 WARN DAGScheduler: Failed to cancel job group c2976e87-83b3-4998-8e31-e9419a5598af. Cannot find active jobs for it.
+26/12/01 10:26:16 WARN DAGScheduler: Failed to cancel job group c2976e87-83b3-4998-8e31-e9419a5598af. Cannot find active jobs for it.
+26/12/01 10:26:16 WARN DAGScheduler: Failed to cancel job group 28d96a80-4c75-4cfe-a3b2-75a74100f3b4. Cannot find active jobs for it.
+26/12/01 10:26:16 WARN DAGScheduler: Failed to cancel job group 28d96a80-4c75-4cfe-a3b2-75a74100f3b4. Cannot find active jobs for it.
+
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+[silver] lote 100: 1488 filas, 1920.0 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+[silver] lote 102: 1898 filas, 2433.3 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 7 editores (posible_noticia)
+[silver] lote 104: 2602 filas, 2356.9 filas/s procesadas.
+[silver] lote 106: 1720 filas, 3446.9 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+[silver] lote 108: 2746 filas, 4921.1 filas/s procesadas.
+¡ALERTA! [enwiki] StarCom Racing: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] StarCom Racing: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 7 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] StarCom Racing: 5 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] StarCom Racing: 6 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] StarCom Racing: 6 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] StarCom Racing: 6 ediciones de 3 editores (posible_noticia)
+[silver] lote 110: 2042 filas, 2050.2 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] StarCom Racing: 7 ediciones de 3 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] StarCom Racing: 7 ediciones de 3 editores (posible_noticia)
+[silver] lote 112: 1902 filas, 1964.9 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 10 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 10 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] StarCom Racing: 8 ediciones de 3 editores (posible_noticia)
+[silver] lote 114: 2050 filas, 3188.2 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 5 editores (posible_noticia)
+¡ALERTA! [enwiki] Raúl Bladimiro Canelo Rabanal: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Raúl Bladimiro Canelo Rabanal: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Michael Caine: 5 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 4 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 9 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 11 ediciones de 8 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 12 ediciones de 9 editores (posible_noticia)
+¡ALERTA! [enwiki] Raúl Bladimiro Canelo Rabanal: 5 ediciones de 3 editores (posible_vandalismo)
+¡ALERTA! [enwiki] Raúl Bladimiro Canelo Rabanal: 5 ediciones de 3 editores (posible_vandalismo)
+[silver] lote 116: 2520 filas, 3962.3 filas/s procesadas.
+[silver] lote 118: 2346 filas, 4837.1 filas/s procesadas.
+[silver] lote 120: 1738 filas, 3125.9 filas/s procesadas.
+[silver] lote 122: 2202 filas, 2460.3 filas/s procesadas.
+[silver] lote 124: 2276 filas, 3274.8 filas/s procesadas.
+¡ALERTA! [enwiki] Michael Caine: 7 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 8 ediciones de 6 editores (posible_noticia)
+¡ALERTA! [enwiki] Michael Caine: 6 ediciones de 5 editores (posible_noticia)
+[silver] lote 126: 1928 filas, 2970.7 filas/s procesadas.
+[silver] lote 128: 2050 filas, 3571.4 filas/s procesadas.
+[silver] lote 130: 1714 filas, 2042.9 filas/s procesadas.
+[silver] lote 132: 0 filas, 0.0 filas/s procesadas.
+[silver] lote 132: 0 filas, 0.0 filas/s procesadas.
+[silver] lote 132: 0 filas, 0.0 filas/s procesadas.
+[silver] lote 132: 0 filas, 0.0 filas/s procesadas.
+[silver] lote 132: 0 filas, 0.0 filas/s procesadas.
+¡Listo! Se detuvieron las consultas de streaming.
+26/12/01 10:26:17 WARN StateStore: Error running maintenance task, processUnloadedOnly=false
+java.lang.IllegalStateException: SparkEnv not active, cannot do maintenance on StateStores
+	at org.apache.spark.sql.execution.streaming.state.StateStore$.doMaintenance(StateStore.scala:1916)
+	at org.apache.spark.sql.execution.streaming.state.StateStore$.$anonfun$startMaintenanceIfNeeded$1(StateStore.scala:1871)
+	at org.apache.spark.sql.execution.streaming.state.StateStore$.$anonfun$startMaintenanceIfNeeded$1$adapted(StateStore.scala:1871)
+	at org.apache.spark.sql.execution.streaming.state.StateStore$MaintenanceTask.org$apache$spark$sql$execution$streaming$state$StateStore$MaintenanceTask$$runTask(StateStore.scala:1446)
+	at org.apache.spark.sql.execution.streaming.state.StateStore$MaintenanceTask$$anon$2.run(StateStore.scala:1456)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)

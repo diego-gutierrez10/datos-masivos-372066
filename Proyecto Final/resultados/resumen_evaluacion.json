@@ -1,0 +1,139 @@
+{
+  "eventos_publicados": 141142,
+  "minutos_corrida": 69.99992084900538,
+  "eventos_por_segundo": 33.60527609368134,
+  "mb_json_por_hora": 146.12581863177286,
+  "mb_por_capa": {
+    "bronze": 46.8,
+    "silver": 15.0,
+    "gold_ventanas": 2.3,
+    "gold_latencia": 0.2,
+    "gold_por_minuto": 1.0,
+    "landing_pageviews": 395.1,
+    "batch_pageviews": 227.3
+  },
+  "eventos_en_silver": 141142,
+  "eventos_canary_descartados": 4,
+  "eventos_en_bronze": 141142,
+  "eventos_unicos_silver": 141138,
+  "spark_filas_por_s_procesadas_mediana": 2348.6,
+  "spark_duracion_lote_ms_mediana": 753.0,
+  "spark_duracion_lote_ms_por_consulta": {
+    "bronze": 485.0,
+    "picos": 676.0,
+    "por_minuto": 582.0,
+    "silver": 753.0
+  },
+  "latencia_p50_mediana_s": 15.537109017372131,
+  "latencia_p95_mediana_s": 29.029736042022705,
+  "latencia_p95_max_s": 30.460644960403442,
+  "ingesta_p50_mediana_s": 0.04199981689453125,
+  "lotes": 132,
+  "eventos_reales": 141138,
+  "porcentaje_bots": 37.7382420042795,
+  "porcentaje_bots_por_tipo": {
+    "new": 72.8,
+    "edit": 41.9,
+    "categorize": 28.4,
+    "log": 21.6
+  },
+  "eventos_por_tipo": {
+    "new": 10351,
+    "edit": 67748,
+    "categorize": 54356,
+    "log": 8683
+  },
+  "top_wikis": [
+    {
+      "wiki": "commonswiki",
+      "eventos": 49947,
+      "pct_bots": 30.8
+    },
+    {
+      "wiki": "wikidatawiki",
+      "eventos": 18273,
+      "pct_bots": 3.8
+    },
+    {
+      "wiki": "enwiki",
+      "eventos": 16614,
+      "pct_bots": 30.2
+    },
+    {
+      "wiki": "zhwikisource",
+      "eventos": 7206,
+      "pct_bots": 100.0
+    },
+    {
+      "wiki": "kaawiki",
+      "eventos": 5156,
+      "pct_bots": 99.9
+    },
+    {
+      "wiki": "arwiki",
+      "eventos": 3987,
+      "pct_bots": 83.8
+    },
+    {
+      "wiki": "ttwiki",
+      "eventos": 3420,
+      "pct_bots": 99.8
+    },
+    {
+      "wiki": "frwiki",
+      "eventos": 3237,
+      "pct_bots": 14.3
+    }
+  ],
+  "cuentas_ritmo_bot_no_marcadas": 132,
+  "pct_eventos_humanos_de_cuentas_ritmo_bot": 49.66486486486487,
+  "cuentas_nombre_bot_no_marcadas": 42,
+  "alertas_articulos": 12,
+  "alertas_por_wiki": {
+    "enwiki": 10,
+    "eswiki": 2
+  },
+  "alertas_por_tipo": {
+    "posible_vandalismo": 8,
+    "posible_noticia": 4
+  },
+  "retraso_deteccion_mediana_s": 13.5496095,
+  "retraso_deteccion_p95_s": 29.17901985,
+  "horas_visitas_disponibles": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "validacion_Alerta": {
+    "articulos": 12,
+    "razon_mediana": 2.65,
+    "pct_razon_mayor_2": 58.3,
+    "pct_razon_mayor_10": 25.0,
+    "pct_base_cero": 0.0,
+    "visitas_hora_mediana": 219.5
+  },
+  "validacion_Control (1 o 2 ediciones)": {
+    "articulos": 400,
+    "razon_mediana": 1.88,
+    "pct_razon_mayor_2": 48.2,
+    "pct_razon_mayor_10": 1.2,
+    "pct_base_cero": 17.8,
+    "visitas_hora_mediana": 5.0
+  },
+  "validacion_tipo_posible_noticia": {
+    "articulos": 4,
+    "razon_mediana": 153.54,
+    "articulos_razon_mayor_10": 3
+  },
+  "validacion_tipo_posible_vandalismo": {
+    "articulos": 8,
+    "razon_mediana": 2.25,
+    "articulos_razon_mayor_10": 0
+  },
+  "mann_whitney_p": 0.0755038043258834
+}

@@ -1,0 +1,29 @@
+# Datos pesados: van como archivos del Release v1.0
+Taller 4/datos/
+Proyecto Final/datalake/
+Entregas/
+
+# Material que no es parte de la entrega
+prompt_claude_code_datos_masivos.md
+Lineamientos Generales para la Entrega del Proyecto Final.pdf
+Taller 3 - *.pdf
+Taller 4 - *.pdf
+Taller 6 - *.pdf
+
+# Auxiliares de LaTeX
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Python y macOS
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.claude/

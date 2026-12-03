@@ -1,0 +1,356 @@
+\documentclass[10pt, aspectratio=169]{beamer}
+\usetheme[progressbar=frametitle, numbering=fraction]{metropolis}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,mexico]{babel}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{xcolor}
+
+\tikzset{
+  caja/.style={draw, rounded corners=2pt, align=center, minimum height=0.95cm, text width=2.6cm, fill=#1},
+  caja/.default=white,
+  poc/.style={line width=1.3pt},
+  flecha/.style={-{Stealth[length=2mm]}, thick},
+  etiqueta/.style={font=\scriptsize\itshape, align=center}}
+\newcommand{\PEND}[1]{\textcolor{red}{\textbf{[#1]}}}
+\definecolor{azulUABC}{HTML}{00723F}
+\setbeamercolor{progress bar}{fg=azulUABC}
+\setbeamercolor{frametitle}{bg=black!80}
+
+\title{Monitor de Wikipedia en tiempo real}
+\subtitle{Detección de picos de atención y de actividad automatizada con Apache Kafka y Apache Spark}
+\author{Diego Alejandro Gutiérrez Rios \\ \small Proyecto final de Datos Masivos \textperiodcentered{} Prof. Raúl Casillas}
+\institute{Facultad de Ciencias, Universidad Autónoma de Baja California}
+\date{2 de diciembre de 2026}
+\titlegraphic{\hfill\includegraphics[height=1.4cm]{../reporte/logo_FC.jpg}}
+
+\begin{document}
+\shorthandoff{"}
+
+\maketitle
+
+% -------------------------------------------------------------------------
+\begin{frame}{El problema}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \begin{itemize}
+      \item Cuando pasa algo importante, decenas de personas editan el artículo de Wikipedia en minutos.
+      \item Pero una gran parte de los cambios la hacen \textbf{bots}.
+      \item Wikimedia publica \textbf{todos} los cambios como un flujo público y en vivo.
+    \end{itemize}
+    \vspace{0.5em}
+    \textbf{Preguntas:}
+    \begin{enumerate}
+      \item ¿Qué artículos tienen \textbf{ahora mismo} una ráfaga anómala de ediciones humanas?
+      \item ¿Qué parte de la actividad es automatizada?
+    \end{enumerate}
+    \column{0.42\textwidth}
+    \metroset{block=fill}
+    \begin{block}{Mediciones propias}
+      \begin{itemize}
+        \item Flujo de cambios: \textbf{33.6} eventos/s
+        \item \textbf{141,142} eventos en 70 min
+        \item Visitas: \textbf{41.1 MB por hora} en promedio (comprimido)
+      \end{itemize}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{¿Por qué es un problema de Datos Masivos?}
+  \begin{columns}[T]
+    \column{0.32\textwidth}
+    \textbf{Velocidad}\\
+    Flujo continuo que nunca se detiene; las alertas deben salir en segundos.
+    \column{0.32\textwidth}
+    \textbf{Volumen}\\
+    Cerca de 2.9 millones de eventos al día y 1 GB comprimido de visitas al día.
+    \column{0.32\textwidth}
+    \textbf{Variedad}\\
+    JSON semiestructurado de cientos de wikis y archivos de texto por hora.
+  \end{columns}
+  \vspace{1.5em}
+  \textbf{Antecedentes}
+  \begin{itemize}
+    \item Steiner et al. (2013): \textit{Wikipedia Live Monitor}, picos de ediciones como señal de noticias.
+    \item Adler et al. (2011): detectar vandalismo requiere combinar texto, metadatos y reputación.
+  \end{itemize}
+  \textbf{Nuestro aporte:} implementarlo con Kafka + Spark + Data Lake, separar noticia de vandalismo y \textbf{validar contra las visitas reales}.
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{Objetivos y caso de uso}
+  \textbf{Objetivo general:} diseñar una arquitectura de Datos Masivos para monitorear Wikipedia en tiempo real y demostrarla con una prueba de concepto sobre el flujo real.
+
+  \vspace{0.8em}
+  \textbf{El sistema entrega:}
+  \begin{itemize}
+    \item \textbf{Alertas de picos} en Wikipedia en inglés y español: $\geq 5$ ediciones humanas de $\geq 3$ editores distintos en 10 minutos.
+    \item \textbf{Clasificación}: posible vandalismo si $\geq 30\%$ son reversiones; si no, posible noticia.
+    \item \textbf{Actividad automatizada}: eventos por minuto de bots contra humanos.
+    \item \textbf{Validación}: visitas reales en la hora de la alerta contra las 6 horas anteriores.
+  \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{Datos y fuentes}
+  \begin{table}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+     & \textbf{EventStreams} & \textbf{Pageviews} \\
+    \midrule
+    Qué es & Cada cambio en las wikis de Wikimedia & Visitas por artículo y por hora \\
+    Formato & JSON por evento (SSE) & Texto comprimido, 1 archivo por hora \\
+    Velocidad & 33.6 eventos/s & 1 archivo/h, unas 3 h de retraso \\
+    Volumen & 146.1 MB de JSON por hora & 41.1 MB comprimidos por hora \\
+    Capa & Velocidad & Batch \\
+    \bottomrule
+  \end{tabular}
+  \end{table}
+  \begin{itemize}
+    \item Ambos son públicos y gratuitos; Wikimedia pide un \textit{User-Agent} identificado.
+    \item Las visitas ya vienen filtradas de tráfico automatizado.
+    \item Aunque los datos son públicos, solo mostramos agregados por artículo, nunca listas de usuarios.
+  \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{Arquitectura propuesta: Lambda}
+  \centering
+  \resizebox{0.98\textwidth}{!}{%
+  \begin{tikzpicture}[font=\footnotesize]
+  \fill[red!6, rounded corners] (5.3,1.45) rectangle (8.9,3.55);
+  \node[etiqueta, anchor=north west] at (5.35,3.55) {Capa de velocidad};
+  \fill[blue!6, rounded corners] (5.3,-3.2) rectangle (8.9,0.35);
+  \node[etiqueta, anchor=south east] at (8.85,-3.2) {Capa batch};
+  \node[caja=gray!15, poc] (es) at (0,2.5) {Wikimedia\\EventStreams\\(JSON en vivo)};
+  \node[caja=gray!15, poc] (pv) at (0,-1.3) {Pageviews\\(archivos por hora)};
+  \node[caja=orange!20, poc] (kafka) at (3.4,2.5) {\textbf{Apache Kafka}\\ \texttt{wiki\_cambios}\\ (3 particiones)};
+  \node[caja=orange!12, poc] (desc) at (3.4,-1.3) {Descarga batch\\ horaria};
+  \node[caja=red!18, poc] (stream) at (7.1,2.5) {\textbf{Spark Structured}\\ \textbf{Streaming}\\ ventanas y alertas};
+  \node[caja=blue!14, poc, text width=3.1cm, minimum height=1.6cm] (lake) at (7.1,-0.55) {\textbf{Data Lake (Parquet)}\\ bronze $\rightarrow$ silver $\rightarrow$ gold\\ landing $\rightarrow$ batch};
+  \node[caja=blue!14, poc] (batch) at (7.1,-2.2) {\textbf{Spark batch}\\ visitas y evaluación};
+  \node[caja=green!18, poc] (alertas) at (11.0,2.5) {Alertas de picos\\ (gold)};
+  \node[caja=green!18] (tablero) at (11.0,-0.55) {Tablero y\\ API de consulta};
+  \node[caja=purple!14] (analista) at (14.2,1.0) {Analistas,\\ medios y editores};
+  \draw[flecha] (es) -- (kafka);
+  \draw[flecha] (pv) -- (desc);
+  \draw[flecha] (kafka) -- (stream);
+  \draw[flecha] (desc.east) -- (lake.west |- desc.east);
+  \draw[flecha] ([xshift=-5mm]stream.south) -- ([xshift=-5mm]lake.north);
+  \draw[flecha, <->] (lake.south) -- (batch.north);
+  \draw[flecha] (stream) -- (alertas);
+  \draw[flecha] (lake.east) -- (tablero.west);
+  \draw[flecha] (alertas.east) -- (analista);
+  \draw[flecha] (tablero.east) -- (analista);
+  \end{tikzpicture}}
+  \vspace{0.3em}
+  \small Borde grueso = implementado en la prueba de concepto. ¿Por qué Lambda y no Kappa? Las visitas llegan en archivos por hora con 3 h de retraso. Usamos \textbf{Spark en las dos capas} para no duplicar código.
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{Stack tecnológico (todo gratuito y de código abierto)}
+  \begin{table}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Función} & \textbf{Tecnología} & \textbf{Por qué} \\
+    \midrule
+    Ingesta & Apache Kafka 4.4.0 (KRaft) & Desacopla, guarda y permite releer \\
+    Productor & Python 3.12, \texttt{confluent-kafka} 2.16.2 & Lee el flujo SSE y publica en lotes \\
+    Procesamiento & Spark 4.3.0, Structured Streaming & Un motor para streaming y batch \\
+    Almacenamiento & Parquet en capas & Columnar, comprimido, con esquema \\
+    Entorno & OpenJDK 17; Mac M5, 16 GB & Todo en una laptop \\
+    \bottomrule
+  \end{tabular}
+  \end{table}
+  \textbf{En producción:} Kafka con 3 brokers y replicación 3, Spark en clúster (YARN o Kubernetes), Data Lake en HDFS o almacenamiento de objetos y un orquestador para la capa batch.
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{Diseño de la prueba de concepto}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Corrida:} 70 min sobre el flujo real, 1 de dic. de 2026 desde las 17:11 UTC.
+
+    \vspace{0.6em}
+    \textbf{4 consultas de streaming sobre el mismo flujo:}
+    \begin{enumerate}
+      \item \textit{bronze}: JSON crudo + \textit{offset}.
+      \item \textit{silver}: eventos parseados + latencia por lote.
+      \item Eventos por minuto: bots contra humanos.
+      \item Picos: ventanas deslizantes por artículo.
+    \end{enumerate}
+    \column{0.47\textwidth}
+    \textbf{Parámetros fijados antes de la corrida:}
+    \begin{itemize}
+      \item Ventana de 10 min que avanza cada 1 min (hora del evento).
+      \item Marca de agua de 5 min.
+      \item Alerta: $\geq 5$ ediciones y $\geq 3$ editores.
+      \item Micro-lotes cada 30 s.
+      \item \textit{Checkpoints}: si se cae, retoma sin perder eventos.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{Resultados: rendimiento y latencia}
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../resultados/fig_latencia.png}
+    \column{0.4\textwidth}
+    \small
+    \begin{itemize}
+      \item 141,142 eventos, \textbf{0 duplicados}.
+      \item Spark procesa \textbf{2,349 filas/s}: 70 veces el ritmo de llegada.
+      \item Latencia: mediana \textbf{15.5 s}, p95 \textbf{29.0 s}.
+      \item La controla el intervalo de 30 s entre lotes, no el volumen.
+      \item Hueco de 5 min 25 s: se cayó el DNS de la red local; se perdió cerca del 8\% de los eventos.
+      \item Mejora: retomar con \texttt{Last-Event-ID}.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{Resultados: bots contra humanos}
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../resultados/fig_eventos_minuto.png}
+    \column{0.4\textwidth}
+    \small
+    \begin{itemize}
+      \item \textbf{37.7\%} de los eventos son de bots registrados.
+      \item 72.8\% de las páginas nuevas; 41.9\% de las ediciones.
+      \item Pero la bandera no basta: \textbf{132 cuentas} ``humanas'' con 20 o más eventos en un minuto hacen el \textbf{49.7\%} de los eventos humanos.
+      \item Encontramos 4 eventos \textit{canary} de monitoreo de Wikimedia y los descartamos.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{Resultados: alertas detectadas}
+  \small 5,364 ediciones humanas a 3,551 artículos en inglés y español $\Rightarrow$ \textbf{12 artículos con alerta}.
+  \begin{table}
+  \scriptsize
+  \begin{tabular}{llrrrl}
+    \toprule
+    \textbf{Wiki} & \textbf{Artículo} & \textbf{Edic.} & \textbf{Editores} & \textbf{Rev.} & \textbf{Clasificación} \\
+    \midrule
+    en & Michael Caine & 26 & 20 & 4 & noticia \\
+    en & The Delimitation (Second) Bill, 2026 & 10 & 4 & 1 & noticia \\
+    es & Michael Caine & 9 & 6 & 1 & noticia \\
+    en & Kremlin & 8 & 4 & 4 & vandalismo \\
+    en & StarCom Racing & 8 & 3 & 0 & noticia \\
+    es & Anotop at & 7 & 4 & 3 & vandalismo \\
+    en & Deaths in 2026 & 6 & 4 & 2 & vandalismo \\
+    \multicolumn{6}{l}{\ldots{} y 5 más con 5 o 6 ediciones} \\
+    \bottomrule
+  \end{tabular}
+  \end{table}
+  \begin{itemize}
+    \item Alerta 13.5 s (mediana) después de la última edición.
+    \item Michael Caine se disparó en inglés y, 3.5 min después, en español.
+    \item La etiqueta de vandalismo es débil: \textit{Deaths in 2026} se revierte por mantenimiento normal.
+  \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{Validación: ¿subió la atención real?}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../resultados/fig_validacion.png}
+    \column{0.45\textwidth}
+    \small
+    Visitas en la hora de la alerta $\div$ promedio de las 6 h previas.
+    \begin{itemize}
+      \item Razón $\geq 10$: \textbf{25\%} de las alertas contra \textbf{1.2\%} del control (400 artículos).
+      \item Michael Caine: de 2,301 a \textbf{664,050} visitas por hora en inglés (288 veces).
+      \item Etiqueta \textbf{noticia}: 3 de 4 subieron 18 veces o más. \textbf{Vandalismo}: mediana 2.25, casi igual al control (1.88).
+      \item Mann-Whitney: $p = 0.076$. Prometedor, pero 12 alertas no bastan.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{Sensibilidad a los umbrales}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../resultados/fig_umbrales.png}
+    \column{0.42\textwidth}
+    \small
+    \begin{itemize}
+      \item Guardamos todas las ventanas con 2 o más ediciones, así que probamos otros umbrales \textbf{sin volver a correr el flujo}.
+      \item 3 ediciones y 2 editores: \textbf{51} artículos.
+      \item Nuestro umbral (5 y 3): \textbf{12}.
+      \item 10 ediciones: solo \textbf{2}.
+      \item Con umbrales bajos, exigir más editores corta mucho el ruido (51 a 11).
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{Limitaciones y trabajo futuro}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Limitaciones}
+    \begin{itemize}
+      \item Una sola corrida de 70 minutos.
+      \item Se perdió cerca del 8\% de los eventos en la fuente.
+      \item Un solo broker y Spark local.
+      \item Picos solo en inglés y español.
+      \item Vandalismo detectado por comentario, sin confirmar.
+      \item Solo 12 alertas para validar ($p = 0.076$).
+    \end{itemize}
+    \column{0.47\textwidth}
+    \textbf{Trabajo futuro}
+    \begin{itemize}
+      \item Retomar el flujo con \texttt{Last-Event-ID}.
+      \item Correr varios días para validar con significancia.
+      \item Kafka con 3 brokers y replicación.
+      \item Detectar cuentas semiautomáticas por ritmo, no solo por bandera.
+      \item Tablero y API sobre la capa \textit{gold}.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{Conclusiones}
+  \begin{itemize}
+    \item \textbf{La arquitectura funciona con datos reales en una laptop}: 141,142 eventos, latencia mediana de 15.5 s y Spark a 70 veces el ritmo de llegada.
+    \item \textbf{Las alertas grandes sí son atención real}: Michael Caine en dos idiomas en menos de 4 minutos, con visitas casi 300 veces arriba de lo normal.
+    \item \textbf{La bandera de bot se queda corta}: cuentas semiautomáticas hacen cerca de la mitad de los eventos ``humanos''; contar editores distintos protege a las alertas.
+    \item \textbf{El punto débil fue la fuente, no el procesamiento}: un corte de red costó el 8\% de los eventos, mientras Kafka y Spark no perdieron nada.
+  \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+\begin{frame}{Referencias}
+  \scriptsize
+  \begin{itemize}
+    \item Adler, B. T., de Alfaro, L., Mola-Velasco, S. M., Rosso, P., \& West, A. G. (2011). Wikipedia vandalism detection: Combining natural language, metadata, and reputation features. \textit{CICLing 2011}, LNCS 6609, 277--288.
+    \item Armbrust, M., et al. (2018). Structured Streaming: A declarative API for real-time applications in Apache Spark. \textit{SIGMOD '18}, 601--613.
+    \item Kreps, J. (2014). \textit{Questioning the Lambda Architecture}. O'Reilly Radar.
+    \item Kreps, J., Narkhede, N., \& Rao, J. (2011). Kafka: A distributed messaging system for log processing. \textit{NetDB}.
+    \item Marz, N., \& Warren, J. (2015). \textit{Big Data: Principles and best practices of scalable realtime data systems}. Manning.
+    \item MediaWiki. (s.f.). \textit{API:Recent changes stream}.
+    \item Steiner, T., van Hooland, S., \& Summers, E. (2013). MJ no more: Using concurrent Wikipedia edit spikes with social network plausibility checks for breaking news detection. \textit{WWW '13 Companion}, 791--794.
+    \item Wikimedia Foundation. (s.f.-a). \textit{Analytics/Data Lake/Traffic/Pageviews}. Wikitech.
+    \item Wikimedia Foundation. (s.f.-b). \textit{Event Platform/EventStreams HTTP Service}. Wikitech.
+    \item Zaharia, M., et al. (2016). Apache Spark: A unified engine for big data processing. \textit{Communications of the ACM, 59}(11), 56--65.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[standout]
+  ¡Gracias!\\[0.5em]
+  \normalsize Diego A. Gutiérrez - 372066
+\end{frame}
+
+\end{document}

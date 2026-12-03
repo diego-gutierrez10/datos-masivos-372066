@@ -1,0 +1,574 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,mexico]{babel}
+\usepackage{upquote}
+\usepackage[top=2.1cm,bottom=2.1cm,left=2.4cm,right=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
+\usepackage[colorlinks=true, citecolor=black, linkcolor=black, urlcolor=blue]{hyperref}
+\makeatletter\g@addto@macro{\UrlBreaks}{\UrlOrds}\makeatother % URLs largos pueden partirse
+% Citas inline con hyperlink al apartado de bibliografía
+% Uso: \citep{key}{(Autor, año)}   /   \citet{key}{Autor (año)}
+\newcommand{\citep}[2]{\hyperlink{cite.#1}{#2}}
+\newcommand{\citet}[2]{\hyperlink{cite.#1}{#2}}
+% Item de bibliografía: bullet + ancla invisible para el hyperlink
+\newcommand{\bibentry}[2]{\item\hypertarget{cite.#1}{}#2}
+\linespread{1.0}
+\setlength{\parskip}{3pt plus 1pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Datos Masivos}
+\fancyfoot[C]{\thepage}
+\fancyfoot[R]{Diego A. Gutiérrez - 372066}
+\makeatletter
+\renewenvironment{itemize}{%
+  \begin{list}{\labelitemi}{%
+    \setlength{\topsep}{3pt}%
+    \setlength{\partopsep}{0pt}%
+    \setlength{\itemsep}{2pt}%
+    \setlength{\parsep}{0pt}%
+  }}{\end{list}}
+\makeatother
+
+
+\begin{document}
+\shorthandoff{"}
+
+\thispagestyle{empty}
+
+	\begin{figure}[ht]
+	   \minipage{0.76\textwidth}
+			\includegraphics[width=5cm]{Logo_UABC.png}
+			\label{EscudoUABC}
+	   \endminipage
+	   \minipage{0.32\textwidth}
+			\includegraphics[height = 4.5 cm ,width=4.5cm]{logo_FC.jpg}
+			\label{EscudoFC}
+		\endminipage
+	\end{figure}
+
+	\begin{center}
+	\vspace{0.8cm}
+	\LARGE
+	UNIVERSIDAD AUT\'ONOMA DE BAJA CALIFORNIA
+
+	\vspace{0.8cm}
+	\LARGE
+	FACULTAD DE CIENCIAS
+
+	\vspace{1.7cm}
+	\Large
+	\textbf{Tarea 3: Diseño de una solución de Datos Masivos para la detección de lavado de dinero}
+
+	\vspace{1.3cm}
+	\normalsize
+	PRESENTA \\
+	\vspace{.3cm}
+	\large
+	\textbf{Diego Alejandro Gutiérrez Rios}
+
+	\vspace{1.3cm}
+	\normalsize
+	PROFESOR \\
+	\vspace{.3cm}
+	\large
+	\textbf{Raúl Casillas}
+
+	\vspace{1.3cm}
+	\normalsize
+	ASIGNATURA \\
+	\vspace{.3cm}
+	\large
+	\textbf{Datos Masivos}
+
+	\vspace{1.3cm}
+	2 de diciembre de 2026
+	\end{center}
+
+	\newpage
+
+% =========================================================================
+\section*{1. Introducción}
+
+El lavado de dinero es el proceso con el que se le da apariencia legal a dinero que viene de actividades ilícitas, como el narcotráfico, la extorsión o la corrupción. Para lograrlo, el dinero se mueve muchas veces entre cuentas, bancos, monedas y tipos de pago, hasta que es difícil saber de dónde salió. La Oficina de las Naciones Unidas contra la Droga y el Delito estima que cada año se lava entre el 2 y el 5\% del PIB mundial, lo que equivale a entre 800 mil millones y 2 billones de dólares \citep{unodc}{(United Nations Office on Drugs and Crime [UNODC], s.f.)}.
+
+En México, los bancos están obligados por ley a tener medidas para prevenir y detectar estas operaciones, y a reportarlas a la Secretaría de Hacienda \citep{lic}{(Ley de Instituciones de Crédito [LIC], 1990, art. 115)}. El problema es que un banco no revisa unas cuantas operaciones al día, sino millones. Tan solo el Sistema de Pagos Electrónicos Interbancarios (SPEI) procesó 7,302.4 millones de transferencias de usuarios finales durante 2025 \citep{banxico2026}{(Banco de México, 2026)}, lo que nos da en promedio unas 20 millones de transferencias por día. Revisar eso a mano es imposible, y revisarlo con reglas simples (``alertar todo lo que pase de cierto monto'') genera muchísimas alertas falsas y deja pasar los esquemas que parten el dinero en montos pequeños.
+
+En este trabajo diseñamos una solución de Datos Masivos para un banco mexicano que necesita monitorear todas sus transacciones, detectar las que parezcan lavado de dinero y entregarle a sus analistas alertas que puedan revisar y, si aplica, reportar a la Unidad de Inteligencia Financiera (UIF). Como no existen datos reales públicos de lavado de dinero (por secreto bancario y porque la mayor parte del lavado nunca se detecta), nos basamos en el conjunto de datos sintético de IBM publicado por \citet{altman2023}{Altman et al. (2023)}, que simula millones de transacciones de bancos, personas y empresas con etiquetas de lavado completas.
+
+El documento está organizado así: primero describimos el problema y las características de los datos (sección 2). Después explicamos los fundamentos de Big Data y las arquitecturas Lambda y Kappa (sección 3), y comparamos las tecnologías que pide la práctica: HDFS, Data Lakes, Hadoop, Spark, Kafka, Snowflake y Databricks (sección 4). Luego describimos cómo se gestionarían y analizarían los datos (sección 5) y qué mecanismos de seguridad y gobernanza necesita la solución (sección 6). Al final presentamos la arquitectura propuesta con su diagrama (sección 7), la justificamos y estimamos sus recursos (sección 8), y cerramos con las conclusiones (sección 9).
+
+% =========================================================================
+\section*{2. Descripción del problema y características de los datos}
+
+\subsection*{2.1. El problema y su contexto}
+
+Lo que buscamos es que el banco pueda contestar dos preguntas. La primera es inmediata: ¿esta transferencia que acaba de entrar parece sospechosa? La segunda es de fondo: ¿qué cuentas están participando en un esquema de lavado durante las últimas semanas? La primera necesita una respuesta en segundos, ya que una transferencia por SPEI se liquida casi al instante. La segunda no necesita ser inmediata, pero sí necesita revisar meses de historia, ya que un esquema de lavado puede tardar días o semanas en completarse.
+
+Los esquemas de lavado tienen formas que se repiten. \citet{altman2023}{Altman et al. (2023)} modelan 8 patrones: \textit{fan-out} (una cuenta reparte dinero a muchas), \textit{fan-in} (muchas cuentas le mandan a una), \textit{cycle} (el dinero sale de una cuenta, pasa por varias y regresa a la misma), \textit{scatter-gather} y \textit{gather-scatter} (combinaciones de repartir y juntar), \textit{bipartite}, \textit{stack} y \textit{random}. Ninguno de estos patrones se ve en una sola transacción. Una transferencia de 3,000 pesos no dice nada por sí sola, pero 15 transferencias de 3,000 pesos que salen de cuentas distintas y llegan a la misma cuenta en dos días sí dicen mucho. Por eso el problema no es solo de volumen, sino de relacionar cada transacción con todas las demás.
+
+\subsection*{2.2. Fuentes de datos y cómo se generan}
+
+En un banco real los datos vendrían de varias fuentes. El \textbf{core bancario} registra cada movimiento de cuenta (depósitos, retiros, pagos con tarjeta, cheques). El \textbf{SPEI} genera un mensaje por cada transferencia interbancaria enviada o recibida. Los \textbf{canales digitales} (app y banca en línea) generan eventos como inicios de sesión, cambios de dispositivo y altas de cuentas destino. El área de \textbf{conocimiento del cliente} (KYC) guarda los datos de cada cliente, su actividad económica y su nivel de riesgo. Por último, están las \textbf{listas de personas bloqueadas} y de personas políticamente expuestas, que se actualizan de forma periódica.
+
+Para este diseño usamos como fuente principal los datos de \citet{altman2023}{Altman et al. (2023)}. Los autores construyeron un simulador (AMLworld) que crea un mundo virtual de bancos, personas y empresas. Cada agente hace transacciones normales (pagar la nómina, comprar, pagar servicios) y algunos agentes criminales lavan dinero. Como el simulador sabe de dónde sale cada peso ilícito, puede etiquetar todas las transacciones de lavado, algo que en datos reales no pasa porque mucho del lavado nunca se descubre. Los autores calibraron el simulador contra estadísticas reales de la Reserva Federal de Estados Unidos, por lo que la proporción de cheques, tarjetas, transferencias y efectivo es parecida a la de un sistema financiero real.
+
+Cada registro es una transacción con 11 columnas: fecha y hora, banco y cuenta de origen, banco y cuenta de destino, monto recibido y su moneda, monto pagado y su moneda, forma de pago (cheque, tarjeta de crédito, ACH, efectivo, \textit{wire}, reinversión o bitcoin) y la etiqueta de lavado (0 o 1). El conjunto se publica en 6 versiones, que se muestran en la Tabla~\ref{tab:datasets}. Las versiones HI tienen un poco más de lavado que las LI.
+
+\begin{table}[H]
+\centering
+\caption{Versiones del conjunto de datos de IBM para lavado de dinero. Fuente: Altman et al. (2023), Tabla 4.}
+\label{tab:datasets}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & HI-Small & LI-Small & HI-Medium & LI-Medium & HI-Large & LI-Large \\
+\midrule
+Días que abarca & 10 & 10 & 16 & 16 & 97 & 97 \\
+Cuentas & 515 mil & 705 mil & 2.08 M & 2.03 M & 2.12 M & 2.06 M \\
+Transacciones & 5 M & 7 M & 32 M & 31 M & 180 M & 176 M \\
+Transacciones de lavado & 3.6 mil & 4.0 mil & 35 mil & 16 mil & 223 mil & 100 mil \\
+1 de lavado por cada & 981 & 1,942 & 905 & 1,948 & 807 & 1,750 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{2.3. Volumen, velocidad y variedad}
+
+Para saber qué tan grande sería el problema para un banco mexicano, tomamos como referencia la versión HI-Large. Esta simula 180 millones de transacciones en 97 días, lo que nos da unas 1.86 millones de transacciones por día y unas 677 millones al año. Eso equivale a cerca del 9.3\% de las transferencias SPEI de usuarios finales de 2025 (7,302.4 millones), por lo que HI-Large representa bastante bien a un banco mediano o grande en México.
+
+\textbf{Volumen.} En CSV, cada transacción del conjunto de IBM ocupa alrededor de 100 bytes (estimación a partir de sus 11 columnas). Con 1.86 millones de transacciones diarias, eso nos da unos 186 MB al día y unos 68 GB al año. A primera vista no parece tanto, pero hay tres cosas que lo hacen crecer. Primero, un registro real trae muchos más campos que los 11 del conjunto de IBM (datos del cliente, del canal, del dispositivo, referencias del pago), por lo que suponemos alrededor de 1 KB por transacción ya enriquecida. Segundo, la ley obliga a conservar la información por al menos 10 años \citep{lic}{(LIC, 1990, art. 115)}. Tercero, el volumen crece rápido: el SPEI creció 37.3\% en número de transferencias de 2024 a 2025 \citep{banxico2026}{(Banco de México, 2026)}. Con 1 KB por transacción y 10 años de retención, obtendríamos unas 6,770 millones de transacciones y alrededor de 6.8 TB solo del histórico de transacciones, sin contar réplicas ni datos derivados.
+
+\textbf{Velocidad.} 1.86 millones de transacciones al día son unas 21.5 transacciones por segundo en promedio. Pero el tráfico no es parejo: hay horas pico, quincenas y eventos como el Buen Fin. Si suponemos picos de 10 veces el promedio, el sistema tendría que aguantar unas 215 transacciones por segundo, y calificar cada una en pocos segundos.
+
+\textbf{Variedad.} Las transacciones son datos estructurados (tablas), pero los eventos de los canales digitales llegan como JSON con campos que cambian según el tipo de evento, los expedientes de los clientes incluyen documentos escaneados, y las listas de personas bloqueadas llegan como archivos externos. Además, las transacciones forman un grafo: con HI-Large tendríamos más de 2 millones de cuentas (nodos) y 180 millones de transacciones (aristas dirigidas) en solo 97 días. \citet{altman2023}{Altman et al. (2023)} señalan que este grafo es un multigrafo dirigido, ya que entre dos mismas cuentas puede haber muchas transacciones en distintos momentos.
+
+\subsection*{2.4. Retos de almacenamiento y procesamiento}
+
+El primer reto es el \textbf{desbalance}: en HI-Large hay 1 transacción de lavado por cada 807, y en LI-Large 1 por cada 1,750. Un modelo que diga ``nada es lavado'' tendría más de 99.9\% de exactitud y no serviría de nada, por lo que hay que medir con otras métricas. El segundo reto es que los \textbf{patrones abarcan muchos días y muchas cuentas}, por lo que no basta con ver cada transacción aislada: hay que guardar y consultar el historial de cada cuenta y de sus contrapartes. El tercero es la \textbf{latencia}: la calificación en tiempo real tiene que estar lista en segundos, mientras que el análisis del grafo completo puede tardar horas. El cuarto es la \textbf{confidencialidad}: son datos protegidos por secreto bancario y por la ley de datos personales, por lo que el almacenamiento y el procesamiento tienen que ser seguros y auditables. Y el quinto es la \textbf{retención}: guardar 10 años de datos de forma barata, pero sin perder la capacidad de consultarlos cuando una autoridad los pida.
+
+% =========================================================================
+\section*{3. Fundamentos y arquitecturas de Datos Masivos}
+
+\subsection*{3.1. Conceptos y características de Big Data}
+
+Hablamos de Big Data cuando los datos ya no se pueden guardar o procesar de forma práctica en una sola computadora con herramientas convencionales. Normalmente se describe con las ``V'': \textbf{volumen} (cuántos datos hay), \textbf{velocidad} (qué tan rápido llegan y qué tan rápido hay que responder), \textbf{variedad} (qué tan distintos son sus formatos), \textbf{veracidad} (qué tan confiables son) y \textbf{valor} (qué se gana al analizarlos). En nuestro caso pesan sobre todo la velocidad y el volumen acumulado de 10 años, pero la veracidad también importa, ya que los datos de los clientes pueden venir incompletos o con errores de captura, y una alerta basada en datos malos le quita tiempo a un analista.
+
+\subsection*{3.2. Componentes de una arquitectura de Datos Masivos}
+
+Casi todas las arquitecturas de Datos Masivos tienen los mismos bloques, aunque cambien las tecnologías. Las \textbf{fuentes} generan los datos. La \textbf{ingesta} los recibe y los mete al sistema, ya sea en lotes (archivos que llegan cada cierto tiempo) o como flujo continuo de eventos. El \textbf{almacenamiento} los guarda de forma distribuida y duradera. El \textbf{procesamiento} los limpia, los transforma y calcula resultados. La capa de \textbf{servicio y consulta} pone esos resultados a disposición de usuarios y aplicaciones. La \textbf{visualización} los presenta en tableros y reportes. Y a lo largo de todo están la \textbf{seguridad y la gobernanza}, que controlan quién puede ver qué, cuidan la calidad de los datos y dejan registro de lo que se hizo con ellos.
+
+\subsection*{3.3. Procesamiento centralizado y distribuido}
+
+En el procesamiento centralizado, una sola máquina guarda y procesa todos los datos. Es sencillo de programar y de administrar, pero tiene un límite claro: cuando los datos no caben en su memoria o en su disco, o cuando el cálculo tarda demasiado, la única opción es comprar una máquina más grande (escalamiento vertical), y eso se vuelve caro muy rápido. Además, si esa máquina falla, todo se detiene.
+
+En el procesamiento distribuido, los datos se parten en pedazos que se guardan y procesan en paralelo en muchas máquinas comunes (escalamiento horizontal). \citet{dean2008}{Dean y Ghemawat (2008)} lo popularizaron con MapReduce en Google: el programador solo escribe dos funciones (\textit{map} y \textit{reduce}) y el sistema se encarga de repartir el trabajo entre miles de máquinas, de manejar las fallas y de mover los datos entre ellas. Lo que nos da este modelo es que, si los datos se duplican, podemos agregar máquinas en lugar de reescribir el programa. El costo es más complejidad de operación y más tráfico de red entre nodos.
+
+Para nuestro caso, el procesamiento centralizado sí serviría para un prototipo con HI-Small (5 millones de transacciones), pero no para 10 años de historia ni para recalcular cada noche los patrones de un grafo de millones de cuentas.
+
+\subsection*{3.4. Procesamiento por lotes (batch) y en tiempo real (streaming)}
+
+En el procesamiento \textbf{batch}, los datos se juntan durante un periodo y se procesan todos juntos, por ejemplo cada noche. Tiene acceso a toda la historia, por lo que sus resultados son completos y exactos, pero llegan tarde: lo que pasó a las 9 de la mañana se analiza hasta la madrugada siguiente.
+
+En el procesamiento \textbf{streaming}, cada evento se procesa en cuanto llega, con latencias de segundos o menos. Es lo que necesitamos para calificar una transferencia antes de que el dinero se mueva otra vez. Su limitación es que solo ve una ventana reciente de datos o un estado resumido, por lo que es más difícil calcular cosas que requieren meses de historia.
+
+En detección de lavado necesitamos las dos cosas. El streaming responde ``¿esta transferencia es sospechosa?'' y el batch responde ``¿qué cuentas forman un ciclo de lavado en los últimos 90 días?'' y además reentrena el modelo con datos nuevos.
+
+\subsection*{3.5. Arquitecturas Lambda y Kappa}
+
+La \textbf{arquitectura Lambda}, propuesta por Nathan Marz \citep{marz2015}{(Marz y Warren, 2015)}, tiene tres capas. La \textbf{capa batch} guarda el conjunto completo de datos como un registro inmutable (los datos nunca se modifican, solo se agregan) y calcula periódicamente vistas sobre toda la historia. La \textbf{capa de velocidad} procesa solo los datos recientes para compensar el retraso de la capa batch. La \textbf{capa de servicio} junta los resultados de ambas para responder consultas. Su ventaja es que combina resultados exactos sobre toda la historia con resultados rápidos sobre lo reciente. Su desventaja es que hay que mantener dos caminos de procesamiento, muchas veces con dos bases de código distintas que deben dar el mismo resultado.
+
+La \textbf{arquitectura Kappa} nació justo como crítica a eso. \citet{kreps2014}{Kreps (2014)} propuso eliminar la capa batch y procesar todo como un solo flujo: los datos se guardan en un log como Kafka, y si hay que recalcular algo (por un error o un cambio en la lógica), se vuelve a leer el log desde el principio con la nueva versión del programa. Lo que nos da es un solo código y una operación más simple. Su desventaja es que todo cálculo tiene que expresarse como flujo, y los cálculos que necesitan mucho historial obligan a mantener un estado muy grande en memoria o a reprocesar meses de eventos.
+
+Las posibles aplicaciones de cada una dependen de cómo es el análisis. Kappa funciona muy bien cuando casi todo se puede calcular con ventanas cortas, como métricas de uso de una app o alertas de sensores. Lambda funciona mejor cuando hay análisis pesados sobre mucha historia que conviven con respuestas inmediatas, que es justo nuestro caso: un ciclo de lavado puede tardar semanas en cerrarse y recorrer muchas cuentas, y buscarlo en un flujo continuo implicaría mantener semanas de estado del grafo completo. Por eso proponemos una arquitectura Lambda (sección 7), aunque usando el mismo motor (Spark) en las dos capas para reducir su principal desventaja.
+
+% =========================================================================
+\section*{4. Tecnologías para el almacenamiento y procesamiento}
+
+\subsection*{4.1. Almacenamiento distribuido: HDFS}
+
+\textbf{Propósito.} HDFS (Hadoop Distributed File System) es el sistema de archivos distribuido de Hadoop. Su objetivo es guardar archivos muy grandes en un clúster de máquinas comunes y leerlos rápido de forma secuencial \citep{shvachko2010}{(Shvachko et al., 2010)}.
+
+\textbf{Características.} HDFS parte cada archivo en bloques grandes (un tamaño típico es de 128 MB) y guarda varias copias de cada bloque en máquinas distintas. Tiene un \textit{NameNode} que guarda los metadatos (qué bloques forman cada archivo y en qué máquinas están) y muchos \textit{DataNodes} que guardan los bloques. El tamaño de bloque y el factor de replicación se pueden configurar por archivo \citep{hdfsdesign}{(Apache Software Foundation [ASF], 2023a)}. Además, HDFS permite cifrado transparente de extremo a extremo mediante \textit{encryption zones}, que son directorios cuyos archivos se cifran al escribirse \citep{hdfsenc}{(ASF, 2023b)}.
+
+\textbf{Ventajas.} Tolera la falla de máquinas sin perder datos (si un nodo se cae, sus bloques existen en otros), escala agregando nodos y lleva el cómputo a donde están los datos, lo que reduce el tráfico de red. Es open source y corre en servidores propios, lo que para un banco es importante porque los datos no salen de sus instalaciones.
+
+\textbf{Limitaciones.} Está pensado para archivos grandes; muchos archivos pequeños saturan la memoria del NameNode. No está hecho para modificar registros individuales ni para consultas de baja latencia. Y con replicación 3, cada TB de datos ocupa 3 TB de disco.
+
+\textbf{Aplicación en nuestro caso.} HDFS sería el almacenamiento físico del Data Lake del banco, en sus propios servidores, con los datos sensibles en zonas cifradas.
+
+\subsection*{4.2. Data Lakes}
+
+\textbf{Propósito.} Un Data Lake es un repositorio central donde se guardan los datos en su formato original (estructurados, semiestructurados y no estructurados) a bajo costo, para procesarlos después según se necesite. A diferencia de un Data Warehouse, no se exige un esquema al momento de guardar.
+
+\textbf{Características.} Se monta sobre almacenamiento barato y distribuido (HDFS o almacenamiento de objetos como S3) y guarda archivos en formatos abiertos como Parquet. El problema clásico de los Data Lakes es que, sin control, se vuelven un ``pantano de datos'' donde nadie sabe qué versión es la correcta ni si un archivo quedó a medio escribir. Para resolverlo existen formatos de tabla como Delta Lake, que agregan transacciones ACID sobre los archivos del Data Lake \citep{armbrust2020}{(Armbrust et al., 2020)}. Con Delta Lake, los lectores nunca ven datos a medio escribir, y se pueden consultar versiones anteriores de una tabla (\textit{time travel}) \citep{deltadocs}{(Delta Lake, s.f.-a, s.f.-b)}.
+
+\textbf{Ventajas.} Guarda todo a bajo costo, separa el almacenamiento del cómputo y permite que distintos equipos (cumplimiento, ciencia de datos, auditoría) trabajen sobre la misma copia de los datos.
+
+\textbf{Limitaciones.} Sin un catálogo y sin reglas de calidad se vuelve difícil de usar. Las consultas interactivas son más lentas que en un Data Warehouse especializado.
+
+\textbf{Aplicación en nuestro caso.} Organizamos el Data Lake en tres capas: \textit{bronze} (los datos crudos tal como llegaron), \textit{silver} (los datos limpios, validados y con información sensible seudonimizada) y \textit{gold} (los agregados y variables listos para el modelo y los tableros). El \textit{time travel} de Delta Lake nos sirve para auditoría: si la UIF pregunta por qué se generó una alerta hace 6 meses, podemos ver los datos exactamente como estaban ese día.
+
+\subsection*{4.3. Procesamiento distribuido: Apache Hadoop (MapReduce)}
+
+\textbf{Propósito.} Hadoop es el ecosistema open source que implementó las ideas de Google: HDFS para almacenar y MapReduce para procesar.
+
+\textbf{Características.} Un trabajo de MapReduce lee bloques de HDFS, aplica la función \textit{map} a cada registro, agrupa los resultados intermedios por llave y aplica \textit{reduce} a cada grupo \citep{dean2008}{(Dean y Ghemawat, 2008)}. El sistema maneja solo las fallas: si un nodo se cae, sus tareas se vuelven a ejecutar en otro.
+
+\textbf{Ventajas.} Es muy confiable para trabajos batch enormes y es el origen de casi todo el ecosistema actual.
+
+\textbf{Limitaciones.} Escribe los resultados intermedios a disco en cada paso, por lo que los algoritmos iterativos (como entrenar un modelo, que recorre los datos muchas veces) o las cadenas de muchos pasos son lentos. Tampoco sirve para streaming. Programar directamente en MapReduce es tedioso.
+
+\textbf{Aplicación en nuestro caso.} No usaríamos MapReduce como motor principal. Del ecosistema Hadoop nos quedamos con HDFS y con YARN, su administrador de recursos, para repartir el clúster entre los distintos trabajos.
+
+\subsection*{4.4. Procesamiento distribuido: Apache Spark}
+
+\textbf{Propósito.} Spark es un motor unificado de procesamiento distribuido que combina en un solo sistema el procesamiento batch, el streaming, las consultas SQL, el aprendizaje automático y el análisis de grafos \citep{zaharia2016}{(Zaharia et al., 2016)}.
+
+\textbf{Características.} Su abstracción base son los RDD (\textit{Resilient Distributed Datasets}), colecciones distribuidas que pueden guardarse en memoria entre un paso y otro. Si se pierde una partición, Spark la recalcula a partir de su linaje (la lista de transformaciones que la produjo) en lugar de replicar los datos. Sobre esa base están Spark SQL y los DataFrames, MLlib para aprendizaje automático, GraphX para grafos y Structured Streaming \citep{zaharia2016}{(Zaharia et al., 2016)}. Structured Streaming corre sobre el motor de Spark SQL, permite escribir un cálculo de streaming igual que un cálculo batch sobre datos estáticos, y ofrece garantías de tolerancia a fallos \textit{exactly-once} de extremo a extremo mediante \textit{checkpointing} y \textit{write-ahead logs} \citep{sparkstreaming}{(ASF, 2026c)}.
+
+\textbf{Ventajas.} Es mucho más rápido que MapReduce para algoritmos iterativos porque reutiliza los datos en memoria. Con el mismo lenguaje y casi el mismo código hacemos batch y streaming, lo que reduce la principal desventaja de Lambda. Tiene APIs en Python (PySpark), que es lo que usamos en los talleres de la materia.
+
+\textbf{Limitaciones.} Consume mucha memoria y su configuración (particiones, memoria de ejecutores) no es trivial. Structured Streaming trabaja por defecto en micro-lotes, por lo que su latencia es de segundos y no de milisegundos.
+
+\textbf{Aplicación en nuestro caso.} Spark es el motor de las dos capas: Structured Streaming en la capa de velocidad para calificar cada transacción, y Spark batch con MLlib y GraphX en la capa batch para calcular variables del grafo y reentrenar el modelo cada noche.
+
+\subsection*{4.5. Procesamiento de flujos: Apache Kafka}
+
+\textbf{Propósito.} Kafka es una plataforma distribuida de mensajería y almacenamiento de eventos. Se creó en LinkedIn para recolectar y entregar grandes volúmenes de datos de log con baja latencia, tanto a consumidores en línea como a procesos fuera de línea \citep{kreps2011}{(Kreps et al., 2011)}.
+
+\textbf{Características.} Los productores publican eventos en \textit{topics}; cada topic se parte en particiones repartidas entre varios servidores (\textit{brokers}), y los consumidores leen esas particiones en paralelo \citep{kreps2011}{(Kreps et al., 2011)}. Cada topic puede replicarse; un ajuste común en producción es un factor de replicación de 3, es decir, siempre hay tres copias de los datos \citep{kafkaintro}{(ASF, 2026b)}. Los eventos se guardan en disco durante un tiempo configurable, por lo que un consumidor puede volver a leer eventos pasados. Kafka incluye cifrado y autenticación con SSL y autorización con ACLs \citep{kafkadocs}{(ASF, 2026a)}.
+
+\textbf{Ventajas.} Desacopla a quien produce los datos de quien los consume: el core bancario publica la transacción una sola vez y la leen el motor de streaming, el Data Lake y cualquier sistema nuevo que se agregue después. Aguanta mucho volumen y no pierde eventos si un consumidor se cae.
+
+\textbf{Limitaciones.} Operarlo requiere experiencia (particiones, retención, réplicas). No es una base de datos para consultas: no sirve para preguntar ``dame todas las transacciones de esta cuenta''. Y no procesa por sí solo; necesita un motor como Spark.
+
+\textbf{Aplicación en nuestro caso.} Kafka es la puerta de entrada de todas las transacciones y eventos en tiempo real, y el canal por el que salen las alertas hacia el sistema de casos de los analistas.
+
+\subsection*{4.6. Plataformas de datos: Snowflake}
+
+\textbf{Propósito.} Snowflake es un Data Warehouse ofrecido como servicio en la nube. Su arquitectura separa el almacenamiento (en almacenamiento de objetos de la nube) del cómputo, que corre en clústeres independientes llamados \textit{virtual warehouses} \citep{dageville2016}{(Dageville et al., 2016)}.
+
+\textbf{Características.} Varios warehouses pueden leer los mismos datos al mismo tiempo sin estorbarse, y cada uno se enciende, se apaga y se escala de forma independiente. Se cobra por créditos de cómputo y por TB almacenado; en AWS US East el crédito cuesta 2, 3 o 4 dólares según la edición (Standard, Enterprise o Business Critical) y el almacenamiento 23 dólares por TB al mes \citep{snowflakeprice}{(Snowflake, s.f.)}.
+
+\textbf{Ventajas.} Casi no requiere administración, su SQL es muy rápido para consultas analíticas y escala en segundos.
+
+\textbf{Limitaciones.} Es un servicio comercial en la nube; el banco tendría que sacar los datos de sus instalaciones, con las implicaciones legales y de confianza que eso tiene. Está pensado sobre todo para SQL; el aprendizaje automático pesado y el streaming no son su punto fuerte. Y el costo crece con el uso, lo que lo hace difícil de predecir.
+
+\textbf{Aplicación en nuestro caso.} Sería una alternativa para la capa de consulta y reportes (tableros de cumplimiento), pero no para la calificación en tiempo real.
+
+\subsection*{4.7. Plataformas de datos: Databricks}
+
+\textbf{Propósito.} Databricks es una plataforma comercial creada por los autores de Spark que junta en un solo servicio el Data Lake, el procesamiento con Spark, el aprendizaje automático y las consultas SQL. Es el ejemplo principal de lo que se conoce como \textit{lakehouse}: un Data Lake con formato de tabla transaccional (Delta Lake) que también sirve como Data Warehouse \citep{armbrust2020}{(Armbrust et al., 2020)}.
+
+\textbf{Características.} Corre sobre la nube del cliente (AWS, Azure o Google Cloud), administra los clústeres de Spark y usa Delta Lake como formato nativo. Se cobra por DBU (\textit{Databricks Unit}) consumida, más el costo de las máquinas de la nube; como referencia, el cómputo de trabajos programados en AWS ronda los 0.15 dólares por DBU en el plan Premium \citep{doit}{(DoiT, s.f.)}.
+
+\textbf{Ventajas.} Es básicamente nuestra arquitectura ya administrada: Spark, Delta Lake, streaming y MLlib, sin tener que operar el clúster. Los cuadernos colaborativos facilitan el trabajo del equipo de ciencia de datos.
+
+\textbf{Limitaciones.} Igual que Snowflake, es comercial y en la nube, y el costo depende del uso. Algunas funciones son propias de la plataforma, lo que genera dependencia del proveedor.
+
+\textbf{Aplicación en nuestro caso.} Es la alternativa comercial más directa. Como nuestro diseño usa Spark y Delta Lake, que son open source, el banco podría migrar a Databricks más adelante sin reescribir la lógica.
+
+\subsection*{4.8. Tabla comparativa de tecnologías}
+
+La Tabla~\ref{tab:comparativa} resume las tecnologías anteriores y el papel que tienen en la solución.
+
+\begin{table}[H]
+\centering
+\caption{Comparación de las tecnologías investigadas para el escenario de detección de lavado de dinero.}
+\label{tab:comparativa}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{Tecnología} & \textbf{Tipo} & \textbf{Licencia y costo} & \textbf{Ventaja principal} & \textbf{Limitación principal} & \textbf{Papel en la solución} \\
+\midrule
+HDFS & Almacenamiento distribuido & Open source, gratis & Tolera fallas con réplicas y corre en servidores propios & Mal con archivos pequeños; replicación 3 triplica el disco & Almacenamiento físico del Data Lake \\
+Data Lake (Delta Lake) & Repositorio y formato de tabla & Open source, gratis & Guarda todo barato; ACID y \textit{time travel} para auditoría & Sin catálogo se vuelve desordenado & Capas bronze, silver y gold \\
+Hadoop MapReduce & Procesamiento batch & Open source, gratis & Muy confiable en lotes enormes & Lento en algoritmos iterativos; sin streaming & No se usa (solo YARN) \\
+Apache Spark & Procesamiento batch, streaming, SQL y ML & Open source, gratis & Un solo motor y lenguaje para las dos capas & Consume mucha memoria; latencia de segundos & Motor de las capas batch y de velocidad \\
+Apache Kafka & Ingesta y log de eventos & Open source, gratis & Desacopla fuentes y consumidores; permite releer & No es base de datos; operación compleja & Entrada de transacciones y salida de alertas \\
+Snowflake & Data Warehouse en la nube & Comercial, por créditos & SQL rápido casi sin administración & Datos fuera del banco; poco ML y streaming & Alternativa para reportes \\
+Databricks & Plataforma lakehouse & Comercial, por DBU & Spark y Delta Lake administrados & Costo variable; dependencia del proveedor & Alternativa comercial completa \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =========================================================================
+\section*{5. Gestión, análisis y aprovechamiento de los datos}
+
+\subsection*{5.1. Ingesta, transformación, almacenamiento y consulta}
+
+\textbf{Ingesta.} Las transacciones del core bancario y de SPEI, y los eventos de los canales digitales, se publican en tiempo real en topics de Kafka (por ejemplo \texttt{transacciones}, \texttt{eventos\_canal} y \texttt{clientes}). Los datos que cambian poco, como las listas de personas bloqueadas o los catálogos, llegan como archivos diarios que se cargan directo a la capa bronze.
+
+\textbf{Transformación.} Un proceso de Spark lee los topics y escribe cada evento tal como llegó en bronze. De bronze a silver se aplican las reglas de limpieza: quitar duplicados (la misma transacción reenviada dos veces), validar que los montos sean positivos y las fechas tengan sentido, convertir todos los montos a una moneda común, y reemplazar los datos personales directos (nombres, CLABE, RFC) por identificadores seudónimos. De silver a gold se calculan las variables para el modelo y los agregados para los tableros.
+
+\textbf{Almacenamiento.} Todo queda en tablas Delta Lake sobre HDFS, particionadas por fecha. Particionar por fecha nos permite que una consulta de ``las transacciones de marzo'' lea solo los archivos de marzo, y que las políticas de retención borren particiones completas cuando vence su plazo.
+
+\textbf{Consulta.} Los analistas y los tableros consultan la capa gold con Spark SQL. Las alertas y los casos abiertos viven en una base de datos relacional (PostgreSQL), ya que ahí se necesitan actualizaciones rápidas de registros individuales (``caso 1520 cerrado como falso positivo''), algo para lo que el Data Lake no está hecho.
+
+\subsection*{5.2. Operaciones de procesamiento y análisis}
+
+En la \textbf{capa de velocidad}, por cada transacción que entra se hacen tres cosas: se compara contra las reglas fijas (por ejemplo, cuentas en listas de personas bloqueadas o montos inusuales para el perfil del cliente), se enriquece con el perfil de riesgo más reciente de la cuenta de origen y de destino (que calcula la capa batch), y se califica con el modelo entrenado. Si la calificación pasa un umbral, se genera una alerta.
+
+En la \textbf{capa batch}, cada noche se calculan agregados por cuenta en ventanas de 1, 7, 30 y 90 días: número y monto total de transacciones enviadas y recibidas, número de contrapartes distintas, proporción de transacciones con cambio de moneda, y proporción por forma de pago. También se calculan variables del grafo de transacciones: grado de entrada y de salida (para detectar \textit{fan-in} y \textit{fan-out}), y la participación en ciclos cortos, es decir, si el dinero que sale de una cuenta regresa a ella después de pasar por 2 a 5 cuentas.
+
+\subsection*{5.3. Minería de datos y aprendizaje automático}
+
+El problema se plantea como clasificación binaria: para cada transacción, ¿es lavado o no? Con las variables anteriores, un modelo de árboles con \textit{gradient boosting} (disponible en MLlib) es un buen punto de partida, ya que maneja bien variables de distintas escalas y permite ver qué variables pesaron más en cada decisión, lo que ayuda a explicar una alerta. Para el desbalance, se pueden dar más peso a los ejemplos de lavado o submuestrear los normales al entrenar.
+
+Para evaluar no usamos la exactitud, por lo explicado en la sección 2.4, sino el F1 de la clase minoritaria (lavado), que combina precisión y \textit{recall}. Como referencia, \citet{altman2023}{Altman et al. (2023)} reportan con variables de grafo y XGBoost un F1 de 63.23\% en HI-Small, pero de solo 27.30\% en LI-Small, lo que nos da una idea de lo difícil que es el problema cuando el lavado es más raro. También importa la precisión de las alertas que se mandan a los analistas, porque cada falso positivo les cuesta tiempo.
+
+Alternativamente se podría usar una red neuronal de grafos (GNN), que aprende directo de la estructura del grafo en lugar de usar variables calculadas a mano. \citet{egressy2024}{Egressy et al. (2024)} adaptaron este tipo de redes a multigrafos dirigidos y, sobre este mismo conjunto de datos, mejoraron hasta en 30\% el F1 de una GNN estándar. Lo dejamos como mejora futura, ya que es más difícil de explicar a un regulador y más pesado de entrenar.
+
+\subsection*{5.4. Productos de información esperados}
+
+La solución entregaría cuatro productos: (1) una calificación de riesgo para cada transacción en segundos, (2) alertas priorizadas con la explicación de por qué se generaron, (3) un perfil de riesgo actualizado diario para cada cuenta, y (4) tableros para el área de cumplimiento con el número de alertas, su resolución y los patrones más frecuentes. Con eso, los analistas pueden armar los expedientes que, si se confirma la sospecha, se reportan a la UIF como operaciones inusuales.
+
+% =========================================================================
+\section*{6. Seguridad y gobernanza de datos}
+
+\textbf{Control de acceso.} No todos deben ver todo. Proponemos control de acceso basado en roles con Apache Ranger, un framework para habilitar, monitorear y administrar la seguridad de los datos en la plataforma Hadoop \citep{ranger}{(ASF, s.f.-b)}. Por ejemplo, el equipo de ciencia de datos solo ve la capa silver con datos seudonimizados; los analistas de prevención de lavado ven los datos completos únicamente de las cuentas con alertas asignadas; y nadie tiene permisos de borrado sobre bronze. En Kafka se aplican ACLs para que cada sistema solo pueda escribir o leer los topics que le tocan \citep{kafkadocs}{(ASF, 2026a)}. Ranger además guarda una bitácora de quién consultó qué datos, lo que sirve en auditorías.
+
+\textbf{Protección en almacenamiento y transmisión.} Toda comunicación entre componentes (fuentes con Kafka, Kafka con Spark, Spark con HDFS) va cifrada con TLS/SSL \citep{kafkadocs}{(ASF, 2026a)}. En reposo, los directorios con datos personales están en \textit{encryption zones} de HDFS, por lo que aunque alguien saque un disco del centro de datos, no podría leer su contenido \citep{hdfsenc}{(ASF, 2023b)}. Las llaves de cifrado se administran por separado de los datos.
+
+\textbf{Integridad, disponibilidad y calidad.} La integridad la cuidan las transacciones ACID de Delta Lake, que evitan que un proceso que falla a la mitad deje una tabla en estado inconsistente \citep{deltaacid}{(Delta Lake, s.f.-b)}. La disponibilidad la dan las réplicas: 3 copias de cada bloque en HDFS y factor de replicación 3 en Kafka. Para la calidad, el paso de bronze a silver valida reglas explícitas (montos positivos, cuentas existentes, fechas dentro de rango, sin duplicados), y los registros que no las cumplen se mandan a una tabla de cuarentena en lugar de borrarse, para revisarlos y corregir el origen. Para saber de dónde viene cada dato y qué transformaciones tuvo (linaje), usamos Apache Atlas como catálogo y marco de gobernanza de metadatos \citep{atlas}{(ASF, s.f.-a)}.
+
+\textbf{Retención, respaldo y recuperación.} La información y documentación de las operaciones se conserva por al menos 10 años, como lo exige el artículo 115 de la \citet{lic}{LIC (1990)}. Para que sea barato, después de cierto tiempo los datos pasan a almacenamiento de menor costo y se compactan, pero no se borran antes del plazo. Los datos de la capa bronze se respaldan diario a un segundo centro de datos, y se prueban restauraciones periódicamente. Si se pierde la capa silver o gold, se puede reconstruir desde bronze volviendo a correr los procesos, ya que bronze es un registro inmutable de lo que llegó (la misma idea de la capa batch de Lambda).
+
+\textbf{Privacidad, ética y cumplimiento.} El marco legal principal es la Ley Federal para la Prevención e Identificación de Operaciones con Recursos de Procedencia Ilícita, cuyo objeto es proteger el sistema financiero y la economía nacional \citep{lfpiorpi}{(LFPIORPI, 2012)}, junto con el artículo 115 de la LIC, que obliga a los bancos a establecer medidas para prevenir y detectar estas operaciones y a reportar como mínimo las operaciones relevantes, inusuales e internas preocupantes \citep{lic}{(LIC, 1990)}. A nivel internacional, el referente son las Recomendaciones del GAFI \citep{fatf2025}{(Financial Action Task Force [FATF], 2025)}. Por el lado de la privacidad, el tratamiento de datos personales se rige por la nueva Ley Federal de Protección de Datos Personales en Posesión de los Particulares, publicada en el DOF el 20 de marzo de 2025 \citep{lfpdppp}{(LFPDPPP, 2025)}. En lo ético, hay dos riesgos claros. Uno es que el modelo aprenda sesgos (por ejemplo, marcar más a clientes de ciertas zonas o actividades) y el otro es que se cierren cuentas solo porque lo dijo un modelo. Por eso proponemos que el modelo solo genere alertas y que la decisión de reportar o no la tome siempre un analista, que cada alerta incluya la explicación de las variables que más pesaron, y que se revise periódicamente la tasa de alertas por segmento de clientes.
+
+% =========================================================================
+\section*{7. Arquitectura propuesta}
+
+La Figura~\ref{fig:arquitectura} muestra la arquitectura que proponemos. Es una arquitectura Lambda con Spark como motor de ambas capas, Kafka como entrada de los eventos y un Data Lake con Delta Lake sobre HDFS como almacenamiento histórico.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\footnotesize,
+    caja/.style={draw, rounded corners=2pt, align=center, minimum height=0.9cm, text width=2.5cm, fill=#1},
+    caja/.default=white,
+    flecha/.style={-{Stealth[length=2mm]}, thick},
+    etiqueta/.style={font=\scriptsize\itshape, align=center}
+]
+% Fondos de las capas
+\fill[Red!6, rounded corners] (5.45,1.85) rectangle (8.55,3.55);
+\node[etiqueta, anchor=north west] at (5.5,3.55) {Capa de velocidad};
+\fill[Blue!6, rounded corners] (5.45,-2.95) rectangle (8.55,0.75);
+\node[etiqueta, anchor=south west] at (5.5,-2.95) {Capa batch};
+
+% Fuentes
+\node[etiqueta] at (0,3.75) {\textbf{Fuentes}};
+\node[caja=gray!15] (core) at (0,3.0) {Core bancario};
+\node[caja=gray!15] (spei) at (0,1.8) {SPEI};
+\node[caja=gray!15] (canal) at (0,0.6) {Canales digitales\\(app y web)};
+\node[caja=gray!15] (kyc) at (0,-0.6) {Clientes (KYC)};
+\node[caja=gray!15] (listas) at (0,-1.8) {Listas de personas\\bloqueadas};
+
+% Ingesta
+\node[etiqueta] at (3.4,3.75) {\textbf{Ingesta}};
+\node[caja=Orange!20, minimum height=3.0cm] (kafka) at (3.4,1.2) {\textbf{Apache Kafka}\\[2pt] topics:\\ transacciones\\ eventos\_canal\\ clientes\\ alertas};
+\node[caja=Orange!12] (lotes) at (3.4,-1.8) {Cargas diarias\\de archivos};
+
+% Velocidad
+\node[caja=Red!18] (stream) at (7.0,2.55) {\textbf{Spark Structured Streaming}\\ reglas + modelo};
+
+% Batch
+\node[caja=Blue!14, minimum height=1.3cm] (lake) at (7.0,-0.1) {\textbf{Data Lake}\\ HDFS + Delta Lake\\ capas bronze,\\ silver y gold};
+\node[caja=Blue!14] (batch) at (7.0,-2.0) {\textbf{Spark batch} (nocturno)\\ MLlib + GraphX};
+
+% Servicio
+\node[etiqueta] at (10.6,3.75) {\textbf{Servicio y consulta}};
+\node[caja=Green!18] (pg) at (10.6,2.55) {PostgreSQL\\ alertas y casos};
+\node[caja=Green!18] (sql) at (10.6,-0.1) {Spark SQL\\ sobre la capa gold};
+
+% Consumo
+\node[etiqueta] at (14.0,3.75) {\textbf{Consumo}};
+\node[caja=Purple!14] (analistas) at (14.0,2.55) {Analistas PLD\\ (gestión de casos)};
+\node[caja=Purple!14] (uif) at (14.0,1.0) {Reporte de operaciones inusuales a la UIF};
+\node[caja=Purple!14] (tableros) at (14.0,-0.1) {Tableros de\\ cumplimiento};
+
+% Gobernanza
+\node[draw, rounded corners=2pt, fill=gray!22, minimum height=0.8cm, text width=15.6cm, align=center] (gob) at (7.0,-3.75) {\textbf{Seguridad y gobernanza:} Apache Ranger (roles, políticas y bitácora) \;|\; TLS en todas las conexiones \;|\; cifrado en HDFS (\textit{encryption zones}) \;|\; Apache Atlas (catálogo y linaje) \;|\; retención de 10 años y \textit{time travel}};
+
+% Flechas
+\draw[flecha] (core.east) -- (kafka.west |- core.east);
+\draw[flecha] (spei.east) -- (kafka.west |- spei.east);
+\draw[flecha] (canal.east) -- (kafka.west |- canal.east);
+\draw[flecha] (kyc.east) -- (kafka.west |- kyc.east);
+\draw[flecha] (listas.east) -- (lotes.west);
+\draw[flecha] (kafka.east |- stream.west) -- (stream.west);
+\draw[flecha] (lotes.east) -- (5.7,-1.8) |- (lake.west);
+\draw[flecha] ([xshift=-4mm]stream.south) -- node[left, etiqueta]{escribe\\bronze} ([xshift=-4mm]lake.north);
+\draw[flecha] ([xshift=4mm]lake.north) -- node[right, etiqueta]{perfiles\\y modelo} ([xshift=4mm]stream.south);
+\draw[flecha, <->] (lake.south) -- (batch.north);
+\draw[flecha] (stream.east) -- (pg.west);
+\draw[flecha] (lake.east) -- (sql.west);
+\draw[flecha] (pg.east) -- (analistas.west);
+\draw[flecha] (analistas.south) -- (uif.north);
+\draw[flecha] (sql.east) -- (tableros.west);
+\end{tikzpicture}%
+}
+\caption{Arquitectura Lambda propuesta para la detección de lavado de dinero en un banco mexicano.}
+\label{fig:arquitectura}
+\end{figure}
+
+\textbf{Fuentes.} El core bancario, SPEI, los canales digitales y el sistema de clientes publican sus eventos en Kafka. Las listas de personas bloqueadas y otros catálogos llegan como archivos diarios.
+
+\textbf{Ingesta (Kafka).} Un clúster de 3 brokers recibe los eventos en topics separados por tipo, con factor de replicación 3. El topic \texttt{alertas} es la salida de la capa de velocidad. Como Kafka guarda los eventos un tiempo, si el motor de streaming se cae, al volver retoma desde donde se quedó sin perder transacciones.
+
+\textbf{Capa de velocidad (Spark Structured Streaming).} Lee los topics de Kafka, aplica las reglas fijas, cruza cada transacción con el perfil de riesgo de sus cuentas y la califica con el modelo más reciente. Las transacciones que pasan el umbral generan una alerta que se escribe en PostgreSQL. Además, escribe cada evento tal como llegó en la capa bronze, por lo que el Data Lake se alimenta del mismo flujo.
+
+\textbf{Almacenamiento (Data Lake con Delta Lake sobre HDFS).} Guarda toda la historia en las capas bronze, silver y gold descritas en la sección 4.2. Es la fuente de verdad del sistema: cualquier resultado se puede recalcular a partir de bronze.
+
+\textbf{Capa batch (Spark batch con MLlib y GraphX).} Cada noche limpia los datos nuevos (de bronze a silver), calcula los agregados por cuenta y las variables del grafo (gold), reentrena o valida el modelo, y publica los perfiles de riesgo actualizados y el modelo nuevo para que los use la capa de velocidad al día siguiente.
+
+\textbf{Servicio y consulta.} PostgreSQL guarda las alertas y el seguimiento de cada caso. Spark SQL permite consultar la capa gold para tableros y análisis ad hoc.
+
+\textbf{Consumo.} Los analistas de prevención de lavado (PLD) revisan las alertas, piden más información si hace falta y deciden si el caso se reporta a la UIF. El área de cumplimiento sigue los indicadores en tableros.
+
+\textbf{Seguridad y gobernanza.} Es transversal a todo: Ranger controla el acceso y deja bitácora, TLS cifra todas las conexiones, HDFS cifra los datos sensibles en reposo, Atlas lleva el catálogo y el linaje, y las políticas de retención y el \textit{time travel} de Delta Lake permiten cumplir con el plazo de 10 años y reconstruir cualquier dato pasado.
+
+El flujo completo de una transacción sería así: un cliente manda una transferencia SPEI; el core la publica en el topic \texttt{transacciones}; en unos segundos la capa de velocidad la califica y, si es sospechosa, aparece como alerta en la bandeja de un analista. Esa misma noche, la transacción ya está en silver y en gold, y forma parte del grafo con el que se buscan ciclos y otros patrones. Si al día siguiente el batch detecta que la cuenta destino está en un ciclo con otras 4 cuentas, sube su perfil de riesgo, y las siguientes transacciones de esa cuenta se califican con ese nuevo perfil.
+
+% =========================================================================
+\section*{8. Justificación y evaluación de la propuesta}
+
+\subsection*{8.1. Justificación de las tecnologías}
+
+Escogimos \textbf{Kafka} porque necesitamos que una sola transacción la lean varios sistemas (el motor de streaming, el Data Lake y en el futuro otros) sin que el core bancario tenga que mandarla varias veces, y porque permite volver a leer eventos si algo falla \citep{kreps2011}{(Kreps et al., 2011)}. Escogimos \textbf{Spark} porque con un solo motor y un solo lenguaje cubrimos streaming, batch, SQL, aprendizaje automático y grafos \citep{zaharia2016}{(Zaharia et al., 2016)}. Esto es lo que hace manejable una arquitectura Lambda: la lógica para calcular una variable se escribe una vez como función de DataFrames y se usa en las dos capas. Escogimos \textbf{HDFS con Delta Lake} porque el banco necesita sus datos en sus propios servidores, con transacciones ACID y la posibilidad de consultar versiones pasadas para auditoría \citep{armbrust2020}{(Armbrust et al., 2020)}. Y dejamos fuera a \textbf{MapReduce} porque sus escrituras a disco en cada paso lo hacen lento para entrenar modelos, y a \textbf{Snowflake y Databricks} como opción principal porque son comerciales y requieren llevar los datos a la nube, aunque los consideramos como alternativas.
+
+\subsection*{8.2. ¿Por qué es adecuada para el problema?}
+
+El problema tiene dos ritmos: calificar en segundos y buscar patrones de semanas. La arquitectura Lambda tiene justo esas dos capas, y cada una resuelve lo que la otra no puede. La capa de velocidad no tiene que encontrar ciclos de 90 días porque eso ya lo calcula la batch, y la capa batch no tiene que ser rápida porque la respuesta inmediata ya la da la de velocidad. La principal crítica a Lambda, que es mantener dos bases de código \citep{kreps2014}{(Kreps, 2014)}, se reduce al usar Spark en ambas.
+
+\subsection*{8.3. Escalabilidad, disponibilidad, rendimiento y tolerancia a fallos}
+
+\textbf{Escalabilidad.} Todos los componentes escalan horizontalmente: si el volumen crece (y crecerá, si el SPEI sigue creciendo más de 30\% al año como en 2025), se agregan brokers a Kafka, particiones a los topics y nodos al clúster de HDFS y Spark, sin cambiar el código.
+
+\textbf{Disponibilidad.} No hay un solo punto de falla en el camino de los datos: Kafka y HDFS guardan 3 copias. Los componentes con un nodo principal (el NameNode de HDFS) se configuran en modo de alta disponibilidad con un nodo de respaldo.
+
+\textbf{Rendimiento.} Con picos estimados de unas 215 transacciones por segundo (sección 2.3), un clúster de 3 brokers y una aplicación de Structured Streaming con varias particiones tiene margen de sobra; el cuello de botella sería la consulta del perfil de riesgo de cada cuenta, por lo que ese perfil se mantiene precalculado. El batch nocturno procesa un día nuevo (unas 1.86 millones de transacciones) más las ventanas de hasta 90 días, lo cual cabe en una ventana de pocas horas en el clúster propuesto.
+
+\textbf{Tolerancia a fallos.} Si se cae un nodo de HDFS, sus bloques existen en otros dos \citep{shvachko2010}{(Shvachko et al., 2010)}. Si se cae el proceso de streaming, se reinicia desde su último \textit{checkpoint} con garantía de procesar cada evento exactamente una vez \citep{sparkstreaming}{(ASF, 2026c)}. Si un proceso batch falla a la mitad, Delta Lake descarta la escritura incompleta y basta con volver a correrlo.
+
+\subsection*{8.4. Limitaciones y alternativas}
+
+La primera limitación es la \textbf{complejidad de operación}: Kafka, HDFS, Spark, Ranger y Atlas requieren un equipo que sepa administrarlos. Alternativamente se podría usar Databricks, que administra Spark y Delta Lake, a cambio de llevar los datos a la nube y pagar por uso. La segunda es que la \textbf{calidad del modelo depende de las etiquetas}: en un banco real solo conocemos los casos que se detectaron, por lo que el modelo puede aprender a encontrar solo lo que ya sabíamos encontrar; para eso sirven los datos sintéticos como los de \citet{altman2023}{Altman et al. (2023)}, que permiten probar el sistema contra patrones conocidos. La tercera es que un banco solo ve sus propias transacciones, y muchos esquemas cruzan varios bancos. Y la cuarta es que los datos de IBM están calibrados con estadísticas de Estados Unidos, por lo que antes de usar un modelo en producción en México habría que validarlo con datos del propio banco.
+
+Como alternativa a Lambda, una arquitectura Kappa sería viable si el banco decidiera limitarse a patrones de ventanas cortas (unos cuantos días), lo que simplificaría la operación a costa de no ver los esquemas lentos.
+
+\subsection*{8.5. Estimación de recursos}
+
+Para el volumen de la sección 2.3, estimamos unos 6.8 TB de transacciones enriquecidas en 10 años. Si suponemos que Parquet las comprime a un tercio en bronze y silver, más 1 TB para la capa gold y 0.5 TB para checkpoints y bitácoras, obtendríamos unos 6 TB lógicos, que con replicación 3 en HDFS son unos 18 TB de disco. La Tabla~\ref{tab:recursos} muestra los recursos estimados y los separa en herramientas gratuitas, open source y comerciales. Los tamaños de los servidores son una propuesta inicial que habría que ajustar con pruebas de carga.
+
+\begin{table}[H]
+\centering
+\caption{Estimación de recursos. Los costos comerciales son de lista, en dólares, y se calculan con los supuestos indicados.}
+\label{tab:recursos}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+\textbf{Componente} & \textbf{Recurso estimado} & \textbf{Tipo} & \textbf{Costo} \\
+\midrule
+Kafka & 3 brokers (8 núcleos, 32 GB de RAM y 2 TB de disco cada uno) & Open source & Sin licencia; solo hardware propio \\
+HDFS + Spark (YARN) & 2 nodos maestros (en alta disponibilidad) y 6 nodos de trabajo (16 núcleos, 128 GB de RAM y 4 discos de 4 TB cada uno): 96 TB de disco para los 18 TB estimados más crecimiento & Open source & Sin licencia; solo hardware propio \\
+Delta Lake, Ranger, Atlas, PostgreSQL & Corren sobre el mismo clúster o en servidores pequeños & Open source & Sin licencia \\
+Prueba de concepto & Google Colab, PySpark y el conjunto HI-Small de Kaggle & Gratuito & 0 dólares \\
+\midrule
+Alternativa: Snowflake & 6 TB almacenados; un warehouse de 4 créditos por hora encendido 4 horas al día, edición Enterprise & Comercial & Almacenamiento: $6 \times 23 = 138$ al mes. Cómputo: $4 \times 4 \times 30 \times 3 = 1{,}440$ al mes \\
+Alternativa: Databricks en AWS & 6 TB en S3; clúster de trabajos nocturnos y de streaming & Comercial & S3: $6{,}000 \text{ GB} \times 0.023 = 138$ al mes, más DBUs ($\approx 0.15$ por DBU) y máquinas de AWS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El precio de S3 Standard que usamos es de 0.023 dólares por GB al mes para los primeros 50 TB en US East \citep{manageengine}{(ManageEngine, 2026)}. Lo que nos dice la tabla es que, con el diseño open source, el costo del software es cero y el gasto se concentra en el hardware y en el personal que lo opera. Con las plataformas comerciales no se compra hardware, pero se paga cada mes según el uso, y ese costo crece junto con el volumen.
+
+% =========================================================================
+\section*{9. Conclusiones}
+
+Detectar lavado de dinero en un banco mexicano sí es un problema de Datos Masivos, aunque no por la razón más obvia. El volumen de un solo día cabe en una computadora; lo que no cabe es la combinación de 10 años de historia obligatoria, cerca de 2 millones de transacciones diarias que hay que calificar en segundos, y un grafo de millones de cuentas donde los patrones de lavado se forman a lo largo de semanas. Esto porque el lavado no está en una transacción, sino en la relación entre muchas.
+
+Por eso propusimos una arquitectura Lambda: una capa de velocidad con Kafka y Spark Structured Streaming que califica cada transacción al llegar, y una capa batch con Spark, MLlib y GraphX sobre un Data Lake con Delta Lake en HDFS, que cada noche busca patrones en el grafo y reentrena el modelo. Usar Spark en las dos capas reduce la principal desventaja de Lambda, y usar herramientas open source permite que los datos se queden en los servidores del banco, con un costo de software de cero.
+
+La investigación también nos dejó claro que la parte técnica no es suficiente. La seguridad, la retención de 10 años, la privacidad y la revisión humana de cada alerta son tan importantes como el modelo, ya que de nada sirve detectar bien si la información no se puede defender ante una autoridad o si se discrimina a clientes por un sesgo del modelo.
+
+Como siguiente paso, la parte más fácil de probar es la capa batch: cargar el conjunto HI-Small en PySpark, calcular las variables por cuenta y del grafo, y entrenar un modelo con MLlib midiendo el F1 de la clase de lavado. Eso nos daría una prueba de concepto concreta de la arquitectura con herramientas gratuitas.
+
+\newpage
+\section*{Referencias}
+\begin{itemize}
+\bibentry{altman2023}{Altman, E., Blanuša, J., von Niederhäusern, L., Egressy, B., Anghel, A., \& Atasu, K. (2023). Realistic synthetic financial transactions for anti-money laundering models. En \textit{Advances in Neural Information Processing Systems 36 (NeurIPS 2023), Track on Datasets and Benchmarks}. \url{https://arxiv.org/abs/2306.16424}}
+
+\bibentry{kafkadocs}{Apache Software Foundation. (2026a). \textit{Apache Kafka documentation} (versión 4.4). \url{https://kafka.apache.org/44/}}
+
+\bibentry{kafkaintro}{Apache Software Foundation. (2026b). \textit{Introduction} [Documentación de Apache Kafka]. \url{https://kafka.apache.org/intro}}
+
+\bibentry{sparkstreaming}{Apache Software Foundation. (2026c). \textit{Structured Streaming programming guide} (Spark 4.3.0). \url{https://spark.apache.org/docs/latest/streaming/index.html}}
+
+\bibentry{hdfsdesign}{Apache Software Foundation. (2023a). \textit{HDFS architecture} (Apache Hadoop 3.3.5). \url{https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html}}
+
+\bibentry{hdfsenc}{Apache Software Foundation. (2023b). \textit{Transparent encryption in HDFS} (Apache Hadoop 3.3.5). \url{https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/TransparentEncryption.html}}
+
+\bibentry{atlas}{Apache Software Foundation. (s.f.-a). \textit{Apache Atlas: Data governance and metadata framework for Hadoop}. \url{https://atlas.apache.org/}}
+
+\bibentry{ranger}{Apache Software Foundation. (s.f.-b). \textit{Apache Ranger}. \url{https://ranger.apache.org/}}
+
+\bibentry{armbrust2020}{Armbrust, M., Das, T., Sun, L., Yavuz, B., Zhu, S., Murthy, M., Torres, J., van Hovell, H., Ionescu, A., Łuszczak, A., Świtakowski, M., Szafrański, M., Li, X., Ueshin, T., Mokhtar, M., Boncz, P., Ghodsi, A., Paranjpye, S., Senster, P., \ldots{} Zaharia, M. (2020). Delta Lake: High-performance ACID table storage over cloud object stores. \textit{Proceedings of the VLDB Endowment, 13}(12), 3411--3424. \url{https://doi.org/10.14778/3415478.3415560}}
+
+\bibentry{banxico2026}{Banco de México. (2026). \textit{Informe anual sobre las infraestructuras de los mercados financieros 2025}. \url{https://www.banxico.org.mx/publicaciones-y-prensa/informe-anual-sobre-las-infraestructuras-de-los-me/\%7BDF8FE964-F97C-1B2D-777B-B026EF74C9CF\%7D.pdf}}
+
+\bibentry{dageville2016}{Dageville, B., Cruanes, T., Zukowski, M., Antonov, V., Avanes, A., Bock, J., Claybaugh, J., Engovatov, D., Hentschel, M., Huang, J., Lee, A. W., Motivala, A., Munir, A. Q., Pelley, S., Povinec, P., Rahn, G., Triantafyllis, S., \& Unterbrunner, P. (2016). The Snowflake elastic data warehouse. En \textit{Proceedings of the 2016 International Conference on Management of Data (SIGMOD '16)} (pp. 215--226). ACM. \url{https://doi.org/10.1145/2882903.2903741}}
+
+\bibentry{dean2008}{Dean, J., \& Ghemawat, S. (2008). MapReduce: Simplified data processing on large clusters. \textit{Communications of the ACM, 51}(1), 107--113. \url{https://doi.org/10.1145/1327452.1327492}}
+
+\bibentry{deltadocs}{Delta Lake. (s.f.-a). \textit{Table batch reads and writes}. \url{https://docs.delta.io/latest/delta-batch.html}}
+
+\bibentry{deltaacid}{Delta Lake. (s.f.-b). \textit{Welcome to the Delta Lake documentation}. \url{https://docs.delta.io/}}
+
+\bibentry{doit}{DoiT. (s.f.). \textit{Databricks pricing explained: DBUs, tiers and cost control}. \url{https://www.doit.com/blog/databricks-pricing-explained-dbus-tiers-cost-control}}
+
+\bibentry{egressy2024}{Egressy, B., von Niederhäusern, L., Blanuša, J., Altman, E., Wattenhofer, R., \& Atasu, K. (2024). Provably powerful graph neural networks for directed multigraphs. \textit{Proceedings of the AAAI Conference on Artificial Intelligence, 38}(10), 11838--11846. \url{https://ojs.aaai.org/index.php/AAAI/article/view/29069}}
+
+\bibentry{fatf2025}{Financial Action Task Force. (2025). \textit{International standards on combating money laundering and the financing of terrorism \& proliferation: The FATF Recommendations} (actualizado a febrero de 2025). \url{https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html}}
+
+\bibentry{kreps2014}{Kreps, J. (2014). \textit{Questioning the Lambda Architecture}. O'Reilly Radar. \url{https://www.oreilly.com/radar/questioning-the-lambda-architecture/}}
+
+\bibentry{kreps2011}{Kreps, J., Narkhede, N., \& Rao, J. (2011). Kafka: A distributed messaging system for log processing. En \textit{Proceedings of the NetDB Workshop} (pp. 1--7). \url{https://people.csail.mit.edu/matei/courses/2015/6.S897/readings/kafka.pdf}}
+
+\bibentry{lic}{Ley de Instituciones de Crédito. (1990). \textit{Diario Oficial de la Federación}, 18 de julio de 1990. Texto vigente, Cámara de Diputados del H. Congreso de la Unión. \url{https://www.diputados.gob.mx/LeyesBiblio/pdf/LIC.pdf}}
+
+\bibentry{lfpdppp}{Ley Federal de Protección de Datos Personales en Posesión de los Particulares. (2025). \textit{Diario Oficial de la Federación}, 20 de marzo de 2025. \url{https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf}}
+
+\bibentry{lfpiorpi}{Ley Federal para la Prevención e Identificación de Operaciones con Recursos de Procedencia Ilícita. (2012). \textit{Diario Oficial de la Federación}, 17 de octubre de 2012. Última reforma publicada el 16 de julio de 2025. \url{https://www.diputados.gob.mx/LeyesBiblio/ref/lfpiorpi.htm}}
+
+\bibentry{manageengine}{ManageEngine. (2026). \textit{Amazon S3 pricing in 2026: What it really costs and how to optimize it}. \url{https://www.manageengine.com/cloudspend/articles/s3-pricing-guide.html}}
+
+\bibentry{marz2015}{Marz, N., \& Warren, J. (2015). \textit{Big Data: Principles and best practices of scalable realtime data systems}. Manning.}
+
+\bibentry{shvachko2010}{Shvachko, K., Kuang, H., Radia, S., \& Chansler, R. (2010). The Hadoop distributed file system. En \textit{2010 IEEE 26th Symposium on Mass Storage Systems and Technologies (MSST)} (pp. 1--10). IEEE. \url{https://doi.org/10.1109/MSST.2010.5496972}}
+
+\bibentry{snowflakeprice}{Snowflake. (s.f.). \textit{Snowflake pricing guide}. \url{https://www.snowflake.com/pricing/pricing-guide/}}
+
+\bibentry{unodc}{United Nations Office on Drugs and Crime. (s.f.). \textit{Money laundering: Overview}. \url{https://www.unodc.org/unodc/en/money-laundering/overview.html}}
+
+\bibentry{zaharia2016}{Zaharia, M., Xin, R. S., Wendell, P., Das, T., Armbrust, M., Dave, A., Meng, X., Rosen, J., Venkataraman, S., Franklin, M. J., Ghodsi, A., Gonzalez, J., Shenker, S., \& Stoica, I. (2016). Apache Spark: A unified engine for big data processing. \textit{Communications of the ACM, 59}(11), 56--65. \url{https://doi.org/10.1145/2934664}}
+\end{itemize}
+
+\end{document}

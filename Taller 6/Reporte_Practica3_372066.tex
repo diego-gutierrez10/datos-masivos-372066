@@ -1,0 +1,274 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,mexico]{babel}
+\usepackage{upquote}
+\usepackage[top=2.1cm,bottom=2.1cm,left=2.4cm,right=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
+\usepackage[colorlinks=true, citecolor=black, linkcolor=black, urlcolor=blue]{hyperref}
+\makeatletter\g@addto@macro{\UrlBreaks}{\UrlOrds}\makeatother % URLs largos pueden partirse
+% Citas inline con hyperlink al apartado de bibliografía
+% Uso: \citep{key}{(Autor, año)}   /   \citet{key}{Autor (año)}
+\newcommand{\citep}[2]{\hyperlink{cite.#1}{#2}}
+\newcommand{\citet}[2]{\hyperlink{cite.#1}{#2}}
+% Item de bibliografía: bullet + ancla invisible para el hyperlink
+\newcommand{\bibentry}[2]{\item\hypertarget{cite.#1}{}#2}
+\linespread{1.0}
+\setlength{\parskip}{3pt plus 1pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Datos Masivos}
+\fancyfoot[C]{\thepage}
+\fancyfoot[R]{Diego A. Gutiérrez - 372066}
+\makeatletter
+\renewenvironment{itemize}{%
+  \begin{list}{\labelitemi}{%
+    \setlength{\topsep}{3pt}%
+    \setlength{\partopsep}{0pt}%
+    \setlength{\itemsep}{2pt}%
+    \setlength{\parsep}{0pt}%
+  }}{\end{list}}
+\makeatother
+
+
+\begin{document}
+\shorthandoff{"}
+
+\thispagestyle{empty}
+
+	\begin{figure}[ht]
+	   \minipage{0.76\textwidth}
+			\includegraphics[width=5cm]{Logo_UABC.png}
+	   \endminipage
+	   \minipage{0.32\textwidth}
+			\includegraphics[height = 4.5 cm ,width=4.5cm]{logo_FC.jpg}
+		\endminipage
+	\end{figure}
+
+	\begin{center}
+	\vspace{0.8cm}
+	\LARGE
+	UNIVERSIDAD AUT\'ONOMA DE BAJA CALIFORNIA
+
+	\vspace{0.8cm}
+	\LARGE
+	FACULTAD DE CIENCIAS
+
+	\vspace{1.7cm}
+	\Large
+	\textbf{Práctica 3: Implementación de una solución de Datos Masivos con Apache Spark}
+
+	\vspace{1.3cm}
+	\normalsize
+	PRESENTA \\
+	\vspace{.3cm}
+	\large
+	\textbf{Diego Alejandro Gutiérrez Rios}
+
+	\vspace{1.3cm}
+	\normalsize
+	PROFESOR \\
+	\vspace{.3cm}
+	\large
+	\textbf{Raúl Casillas}
+
+	\vspace{1.3cm}
+	\normalsize
+	ASIGNATURA \\
+	\vspace{.3cm}
+	\large
+	\textbf{Datos Masivos}
+
+	\vspace{1.3cm}
+	2 de diciembre de 2026
+	\end{center}
+
+	\newpage
+
+% =========================================================================
+\section*{1. Introducción y objetivo}
+
+El objetivo de esta práctica es implementar un flujo completo de procesamiento de datos masivos con Apache Spark, usando solo herramientas gratuitas, para entender cómo se integran el almacenamiento, el procesamiento distribuido, las consultas y el análisis. Trabajamos con los viajes de los taxis amarillos de Nueva York de enero de 2025 en Google Colab con PySpark, y seguimos los pasos de la práctica: configurar el entorno, cargar y explorar los datos, limpiarlos, hacer consultas distribuidas y con Spark SQL, guardar los resultados en Parquet, graficar con Pandas y comparar Pandas contra PySpark con tiempos medidos. Al final proponemos una arquitectura con Kafka y un Data Lake, y tres mecanismos de seguridad y gobernanza. El código y todos sus resultados están en el notebook \texttt{Practica3\_Spark\_372066.ipynb}.
+
+El entorno fue Google Colab gratuito con Spark 4.0.5 en modo local, 2 núcleos y 12.7 GB de RAM.
+
+\section*{2. Descripción del conjunto de datos}
+
+La Comisión de Taxis y Limusinas de Nueva York (TLC) publica cada mes los registros de los viajes de los taxis amarillos en formato Parquet \citep{tlcpage}{(NYC Taxi and Limousine Commission [TLC], s.f.)}. Cada registro es un viaje capturado por el taxímetro, con 20 columnas: las horas de inicio y fin, el número de pasajeros, la distancia, el código de tarifa, las zonas de origen y destino, el tipo de pago, la tarifa del taxímetro, la propina, los cargos y el total. Desde enero de 2025 incluye además el cargo de la zona de congestión de Manhattan \citep{tlcyellow}{(TLC, 2025)}. El archivo de enero pesa 56.4 MB y tiene 3,475,226 viajes. Para nombrar las zonas usamos la tabla de zonas de la TLC, que tiene 265.
+
+En la exploración encontramos 5 columnas con nulos (pasajeros, código de tarifa, \textit{store and forward}, cargo de congestión y cargo de aeropuerto), todas con exactamente 540,149 nulos (15.54\%) y en las mismas filas, que en la muestra corresponden a viajes con tipo de pago 0 (\textit{Flex Fare}). No hay duplicados, pero sí valores imposibles: 145,516 tarifas en cero o negativas, 90,893 viajes sin distancia, 2,051 que llegaron antes de salir y 22 fuera de enero, además de máximos absurdos como 276,423.57 millas y 863,372.12 dólares. Por esos errores, la distancia promedio (5.86 millas) estaba muy lejos de la mediana (1.67).
+
+\section*{3. Procedimiento y resultados}
+
+\textbf{Limpieza y transformación.} Antes de ver los datos fijamos una regla para los nulos: si eran menos del 5\% se eliminaban, y si no, se imputaban. Como fueron el 15.54\%, imputamos para no perder 540 mil viajes: 1 pasajero (la moda), código de tarifa 99 (``desconocido'' según el diccionario de la TLC), ``N'' en la bandera y 0 en los cargos. Después quitamos los registros imposibles: tarifa y total mayores a 0 (se quitaron 145,548), distancia entre 0 y 100 millas (75,984), duración entre 1 minuto y 3 horas (12,009) y fecha dentro de enero (22). Nos quedamos con 3,241,663 viajes, el 93.28\%. Luego calculamos la duración, el costo por milla (con la tarifa del taxímetro, ya que el total incluye propinas e impuestos que no dependen de la distancia), la hora y el día de la semana, y nos quedamos con 17 variables. Ya limpios, los viajes promedian 3.18 millas, 18.18 dólares y 14.7 minutos.
+
+\textbf{Consultas distribuidas.} Con la API de DataFrames obtuvimos que la hora con más demanda es a las 18:00 (7,607 viajes por día) y que el jueves es el día con más viajes (113,964 en promedio, ya dividiendo entre las veces que apareció cada día en enero) y el lunes el que menos (85,563). Los 10 viajes más largos son de entre 94 y 98.5 millas, casi todos hacia fuera de la ciudad y varios desde el aeropuerto JFK. Con Spark SQL hicimos 4 consultas (Tabla~\ref{tab:sql}).
+
+\begin{table}[H]
+\centering
+\caption{Resultados principales de las 4 consultas con Spark SQL.}
+\label{tab:sql}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} X}
+\toprule
+\textbf{Consulta} & \textbf{Resultado} \\
+\midrule
+1. Top 10 zonas de origen (con JOIN a la tabla de zonas) & 9 de 10 son de Manhattan; encabeza Midtown Center con 160,973 viajes (4.97\%). La única fuera es el aeropuerto JFK, cuarto lugar con 133,365. \\
+2. Costo por milla por día y hora (mediana) & De 6.56 dólares el domingo a 7.47 el jueves. Lo más caro: martes y jueves de 10:00 a 12:00 (hasta 8.64). Lo más barato: de 4:00 a 5:00 (desde 4.75). \\
+3. Propina por tipo de pago & Tarjeta: 74.62\% de los viajes y propina del 22.97\% de la tarifa. Efectivo: 11.25\% y propina registrada de 0, ya que la TLC solo registra las propinas con tarjeta. \\
+4. Viajes a aeropuertos & LaGuardia 0.93\%, JFK 0.77\% y Newark 0.20\% de los viajes. A Newark: 18.13 millas y 130.41 dólares en promedio, contra 2.98 millas y 26.00 dólares del resto. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+De las consultas 1 y 4 sale un detalle interesante: del aeropuerto JFK salen 133,365 viajes, pero solo llegan 24,801, más de 5 veces menos. El taxi amarillo se usa mucho más para salir del aeropuerto que para llegar. Y la consulta 2 tiene sentido con cómo cobra el taxímetro, por tiempo y por distancia: con el tráfico de mediodía cada milla tarda más y sale más cara.
+
+\textbf{Almacenamiento en Parquet.} Guardamos el conjunto limpio en Parquet y, para comparar, también en CSV. El Parquet pesó 98.2 MB contra 424.6 MB del CSV (4.3 veces menos), y releerlo tomó 1.4 segundos contra 33.9 del CSV (24 veces menos). Al releer el Parquet verificamos que tuviera los mismos 3,241,663 registros y exactamente las mismas columnas y tipos de dato; el CSV, en cambio, cambió tipos (por ejemplo, el tipo de pago pasó de \texttt{long} a \texttt{integer}), ya que Spark tiene que adivinarlos. Las ventajas de Parquet son entonces que está comprimido, guarda los datos por columnas (se puede leer solo lo que se necesita) y guarda el esquema junto con los datos.
+
+\section*{4. Visualizaciones e interpretación}
+
+Spark hizo las agregaciones sobre los 3.2 millones de viajes y solo pasó a Pandas tablas de 24 y 7 filas para graficar. La Figura~\ref{fig:hora} muestra que la demanda es mínima de madrugada (menos de 600 viajes por día a las 4:00) y crece durante el día hasta su máximo a las 18:00. A diferencia de Uber y Lyft (Práctica 1), no hay un pico fuerte a las 8:00: el taxi se usa sobre todo de la tarde a la noche.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{figura1_viajes_por_hora.png}
+\caption{Promedio de viajes por día a cada hora (enero 2025).}
+\label{fig:hora}
+\end{figure}
+
+La Figura~\ref{fig:distancia} se comporta al revés que la demanda: los viajes más largos son a las 5:00 (cerca de 5.8 millas en promedio), cuando hay pocos viajes y muchos van al aeropuerto, y los más cortos son a las 18:00 (unas 2.7 millas), cuando la mayoría son viajes cortos dentro de Manhattan.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{figura2_distancia_por_hora.png}
+\caption{Distancia promedio de los viajes por hora (enero 2025).}
+\label{fig:distancia}
+\end{figure}
+
+En la Figura~\ref{fig:dias}, la tarifa promedio es parecida todos los días (de 17 a 18 dólares) excepto el lunes (21.29), mientras que la mediana del costo por milla es más baja el domingo (6.56) y más alta de martes a viernes. Lo que nos da que entre semana, con más tráfico, cada milla sale más cara, y que el lunes se pagó más por viaje porque los viajes fueron más largos, no porque la milla fuera más cara.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figura3_tarifas_por_dia.png}
+\caption{Tarifa promedio y mediana del costo por milla por día de la semana (enero 2025).}
+\label{fig:dias}
+\end{figure}
+
+\section*{5. Comparación entre Pandas y PySpark}
+
+Hicimos las mismas 6 operaciones con las dos herramientas sobre el mismo archivo, empezando ambas desde cero (Tabla~\ref{tab:comparacion}). Las dos encontraron los mismos 3,241,685 viajes limpios.
+
+\begin{table}[H]
+\centering
+\caption{Tiempo de cada operación en segundos (medido en Colab, 2 núcleos).}
+\label{tab:comparacion}
+\small
+\begin{tabular}{lrr}
+\toprule
+Operación & Pandas & PySpark \\
+\midrule
+1. Lectura & 2.07 & 0.27 \\
+2. Limpieza y nuevas columnas & 1.28 & 2.76 \\
+3. Viajes por hora & 0.06 & 2.63 \\
+4. Tarifa promedio por día & 0.16 & 1.61 \\
+5. JOIN con zonas y top 10 & 1.21 & 2.45 \\
+6. Escritura en Parquet & 2.93 & 15.98 \\
+\midrule
+Total & 7.71 & 25.70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Con este archivo, \textbf{Pandas fue 3.3 veces más rápido}, y la única operación que ganó Spark, la lectura, no es justa: para contar, Spark solo leyó los metadatos del Parquet, mientras que Pandas cargó todo a memoria. Pandas ganó por tres razones. Los datos caben de sobra en memoria (sus DataFrames ocuparon 1.28 GB de 12.7 GB). Spark tiene un costo fijo por operación, ya que tiene que planear el trabajo, repartirlo en tareas y mover datos entre la JVM y Python, y con 2 núcleos casi no hay paralelismo que lo compense. Y Spark es perezoso: como no guardamos el DataFrame en caché, cada operación volvió a leer y filtrar el archivo, por eso la escritura tardó 15.98 segundos. En memoria, Pandas subió 1.18 GB la RAM de la máquina; para Spark la medición no es confiable, ya que trabaja dentro de su propia JVM con memoria reservada desde que se crea la sesión.
+
+Comparando en general: Pandas ejecuta cada instrucción en el momento y en una sola máquina, y es más simple y rápido mientras los datos quepan en RAM. Spark arma un plan y lo ejecuta repartido en particiones, lo que le permite procesar datos que no caben en memoria y escalar de 2 núcleos a un clúster con el mismo código, a cambio de un costo fijo que con datos chicos lo hace más lento. La frontera la vimos en la Práctica 1: con 20.4 millones de viajes de Uber y Lyft en un solo mes, Pandas no pudo explorarlos en Colab gratuito. No hay una herramienta mejor en general, sino una para cada tamaño, y por eso aquí usamos las dos: Spark para procesar y Pandas para graficar.
+
+\section*{6. Diagrama de arquitectura}
+
+La Figura~\ref{fig:arquitectura} muestra la arquitectura que proponemos para procesar estos datos a escala. La \textbf{fuente} son los taxímetros y los archivos mensuales de la TLC. La \textbf{ingesta} tiene dos caminos: en batch, la descarga de los archivos mensuales (lo que hicimos en esta práctica), y en tiempo real, \textbf{Apache Kafka}, donde cada taxímetro publicaría un evento por viaje terminado en un \textit{topic}. Kafka reparte cada \textit{topic} en particiones entre varios servidores, y los consumidores pueden leerlos en paralelo \citep{kreps2011}{(Kreps et al., 2011)}. El \textbf{almacenamiento} es un \textbf{Data Lake} que guarda toda la historia en Parquet en tres capas: \textit{bronze} (los datos crudos), \textit{silver} (los datos limpios, como \texttt{viajes\_limpios\_parquet}) y \textit{gold} (los agregados). El \textbf{procesamiento} es Apache Spark, que tiene en un solo motor el procesamiento batch, SQL, aprendizaje automático y \textit{streaming} \citep{zaharia2016}{(Zaharia et al., 2016)}: Spark batch limpia y agrega el histórico, y Spark Structured Streaming, que corre sobre el motor de Spark SQL \citep{sparkstreaming}{(Apache Software Foundation, 2026)}, lee los eventos de Kafka para actualizar indicadores como la demanda por zona en minutos. Las \textbf{consultas} se hacen con Spark SQL sobre las capas \textit{silver} y \textit{gold}, y la \textbf{visualización} con Pandas y Matplotlib o con un tablero.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\footnotesize,
+    caja/.style={draw, rounded corners=2pt, align=center, minimum height=0.9cm, text width=2.5cm, fill=#1},
+    caja/.default=white,
+    flecha/.style={-{Stealth[length=2mm]}, thick},
+    etiqueta/.style={font=\scriptsize\itshape, align=center}
+]
+\node[etiqueta] at (0,3.3) {\textbf{Fuente}};
+\node[caja=gray!15] (taximetro) at (0,2.4) {Taxímetros\\(viajes en vivo)};
+\node[caja=gray!15] (tlc) at (0,0.0) {Archivos mensuales\\de la TLC (Parquet)};
+
+\node[etiqueta] at (3.4,3.3) {\textbf{Ingesta}};
+\node[caja=Orange!20] (kafka) at (3.4,2.4) {\textbf{Apache Kafka}\\ topic \texttt{viajes}};
+\node[caja=Orange!12] (descarga) at (3.4,0.0) {Descarga batch\\mensual};
+
+\node[etiqueta] at (7.0,3.3) {\textbf{Procesamiento}};
+\node[caja=Red!18] (streaming) at (7.0,2.4) {\textbf{Spark Structured}\\ \textbf{Streaming}};
+\node[caja=Blue!14] (batch) at (7.0,0.0) {\textbf{Spark batch}\\ limpieza y agregación};
+
+\node[etiqueta] at (10.6,3.3) {\textbf{Almacenamiento}};
+\node[caja=Blue!14, minimum height=3.3cm] (lake) at (10.6,1.2) {\textbf{Data Lake}\\ (HDFS o S3, Parquet)\\[4pt] bronze\\ $\downarrow$\\ silver\\ $\downarrow$\\ gold};
+
+\node[etiqueta] at (14.0,3.3) {\textbf{Consulta y visualización}};
+\node[caja=Green!18] (sql) at (14.0,2.4) {Spark SQL};
+\node[caja=Purple!14] (viz) at (14.0,0.0) {Pandas, Matplotlib\\ y tableros};
+
+\node[draw, rounded corners=2pt, fill=gray!22, minimum height=0.7cm, text width=15.4cm, align=center] at (7.0,-1.5) {\textbf{Seguridad y gobernanza:} acceso por roles \;|\; calidad de datos y cuarentena \;|\; cifrado, respaldos y retención};
+
+\draw[flecha] (taximetro) -- (kafka);
+\draw[flecha] (tlc) -- (descarga);
+\draw[flecha] (kafka) -- (streaming);
+\draw[flecha] (descarga) -- (batch);
+\draw[flecha] (streaming.east) -- (lake.west |- streaming.east);
+\draw[flecha, <->] (batch.east) -- (lake.west |- batch.east);
+\draw[flecha] (lake.east |- sql.west) -- (sql.west);
+\draw[flecha] (sql) -- (viz);
+\end{tikzpicture}%
+}
+\caption{Arquitectura propuesta para los viajes de taxi, con Kafka para los datos en tiempo real y un Data Lake para el histórico.}
+\label{fig:arquitectura}
+\end{figure}
+
+\section*{7. Propuesta de seguridad y gobernanza}
+
+\textbf{1. Control de acceso por roles.} No todos deben ver todo: los analistas solo leen las capas \textit{silver} y \textit{gold}, solo el proceso de ingesta puede escribir en \textit{bronze}, y en Kafka cada aplicación solo puede leer o escribir los \textit{topics} que le tocan. Todo acceso queda en una bitácora para auditoría.
+
+\textbf{2. Calidad de datos automatizada.} Las reglas de limpieza de esta práctica (tarifa mayor a 0, distancia entre 0 y 100 millas, duración entre 1 minuto y 3 horas) se vuelven validaciones que corren en cada carga. Los registros que no pasan no se borran, sino que se guardan en una tabla de cuarentena, y se vigila el porcentaje rechazado: en enero fue el 6.72\%, y si un mes sube mucho, algo cambió en la fuente.
+
+\textbf{3. Privacidad, respaldo y retención.} Los datos no traen nombres ni coordenadas exactas, sino zonas, y así deben mantenerse en cualquier tabla que se comparta. Se cifran en reposo y en tránsito, el Data Lake guarda varias copias de cada archivo y respaldos en otra ubicación, y se fija cuánto tiempo se guarda cada capa: el \textit{bronze} varios años por si hay que reprocesar, y las tablas temporales solo unos días.
+
+\section*{8. Conclusiones}
+
+Con PySpark implementamos el flujo completo sobre los 3,475,226 viajes de enero de 2025 en un entorno gratuito. Los datos de los taxis amarillos vinieron más sucios que los de Uber y Lyft (15.54\% de nulos y valores imposibles), y después de imputar y limpiar conservamos el 93.28\%. Encontramos que el taxi amarillo es sobre todo un servicio de Manhattan y del aeropuerto JFK, que su demanda es máxima a las 18:00 y en días hábiles, y que la milla sale más cara al mediodía entre semana y más barata de madrugada. También aprendimos a leer el diccionario de datos antes de concluir, ya que las propinas en efectivo simplemente no se registran.
+
+En cuanto a las herramientas, Parquet fue 4.3 veces más chico y 24 veces más rápido de leer que CSV, y conservó los tipos de dato. Y la comparación nos dejó claro que Spark no es para todo: con 56 MB Pandas fue 3.3 veces más rápido. Spark conviene cuando los datos ya no caben en una sola máquina, como pasó con Uber y Lyft en la Práctica 1, y ahí es donde la arquitectura con Kafka, un Data Lake y Spark tiene sentido.
+
+\section*{Referencias}
+\begin{itemize}
+\bibentry{sparkstreaming}{Apache Software Foundation. (2026). \textit{Structured Streaming programming guide} (Spark 4.3.0). \url{https://spark.apache.org/docs/latest/streaming/index.html}}
+
+\bibentry{kreps2011}{Kreps, J., Narkhede, N., \& Rao, J. (2011). Kafka: A distributed messaging system for log processing. En \textit{Proceedings of the NetDB Workshop} (pp. 1--7). \url{https://people.csail.mit.edu/matei/courses/2015/6.S897/readings/kafka.pdf}}
+
+\bibentry{tlcyellow}{NYC Taxi and Limousine Commission. (2025). \textit{Data dictionary: Yellow taxi trip records} (18 de marzo de 2025). \url{https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf}}
+
+\bibentry{tlcpage}{NYC Taxi and Limousine Commission. (s.f.). \textit{TLC trip record data}. \url{https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page}}
+
+\bibentry{zaharia2016}{Zaharia, M., Xin, R. S., Wendell, P., Das, T., Armbrust, M., Dave, A., Meng, X., Rosen, J., Venkataraman, S., Franklin, M. J., Ghodsi, A., Gonzalez, J., Shenker, S., \& Stoica, I. (2016). Apache Spark: A unified engine for big data processing. \textit{Communications of the ACM, 59}(11), 56--65. \url{https://doi.org/10.1145/2934664}}
+\end{itemize}
+
+\end{document}

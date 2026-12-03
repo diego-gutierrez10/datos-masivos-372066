@@ -1,0 +1,59 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/01 14:15:26 WARN Utils: Your hostname, MacBook-Air-de-Diego.local, resolves to a loopback address: 127.0.0.1; using 192.168.100.18 instead (on interface en0)
+26/12/01 14:15:26 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+/Users/diego/.pyenv/versions/3.12.13/lib/python3.12/site-packages/pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+26/12/01 14:15:27 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[Stage 0:>                                                          (0 + 8) / 8][Stage 0:==============>                                            (2 + 6) / 8][Stage 0:======================>                                    (3 + 5) / 8][Stage 2:>                                                          (0 + 8) / 8]26/12/01 14:15:40 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+26/12/01 14:15:41 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+26/12/01 14:15:41 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+26/12/01 14:15:41 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+26/12/01 14:15:41 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+26/12/01 14:15:41 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+26/12/01 14:15:41 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+26/12/01 14:15:41 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+26/12/01 14:15:41 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+26/12/01 14:15:41 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+26/12/01 14:15:42 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+26/12/01 14:15:42 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+[Stage 2:====================================>                      (5 + 3) / 8]                                                                                Se descargó pageviews-20261201-180000.gz (49.6 MB).
+Se descargó pageviews-20261201-190000.gz (49.6 MB).
+Hay 8 archivos con 395.1 MB comprimidos.
++-----------+------+---------+-------+
+|hora_inicio|wiki  |articulos|visitas|
++-----------+------+---------+-------+
+|11         |enwiki|1474330  |5862946|
+|11         |eswiki|168136   |416832 |
+|12         |enwiki|1546327  |6489183|
+|12         |eswiki|185338   |479863 |
+|13         |enwiki|1646250  |7330117|
+|13         |eswiki|196335   |532141 |
+|14         |enwiki|1699460  |7864102|
+|14         |eswiki|215482   |611432 |
+|15         |enwiki|1722866  |8210416|
+|15         |eswiki|228070   |650540 |
+|16         |enwiki|1730222  |8505982|
+|16         |eswiki|228946   |651505 |
+|17         |enwiki|1711366  |9940052|
+|17         |eswiki|238091   |760693 |
+|18         |enwiki|1713230  |9742001|
+|18         |eswiki|244368   |784296 |
++-----------+------+---------+-------+
+
+Se procesaron 8 horas en 13.6 segundos: 14,948,817 filas (artículo, hora) en el Data Lake.

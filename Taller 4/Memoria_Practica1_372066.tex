@@ -1,0 +1,233 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,mexico]{babel}
+\usepackage{upquote}
+\usepackage[top=2.1cm,bottom=2.1cm,left=2.4cm,right=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
+\usepackage[colorlinks=true, citecolor=black, linkcolor=black, urlcolor=blue]{hyperref}
+\makeatletter\g@addto@macro{\UrlBreaks}{\UrlOrds}\makeatother % URLs largos pueden partirse
+% Citas inline con hyperlink al apartado de bibliografía
+% Uso: \citep{key}{(Autor, año)}   /   \citet{key}{Autor (año)}
+\newcommand{\citep}[2]{\hyperlink{cite.#1}{#2}}
+\newcommand{\citet}[2]{\hyperlink{cite.#1}{#2}}
+% Item de bibliografía: bullet + ancla invisible para el hyperlink
+\newcommand{\bibentry}[2]{\item\hypertarget{cite.#1}{}#2}
+\linespread{1.0}
+\setlength{\parskip}{3pt plus 1pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Datos Masivos}
+\fancyfoot[C]{\thepage}
+\fancyfoot[R]{Diego A. Gutiérrez - 372066}
+\makeatletter
+\renewenvironment{itemize}{%
+  \begin{list}{\labelitemi}{%
+    \setlength{\topsep}{3pt}%
+    \setlength{\partopsep}{0pt}%
+    \setlength{\itemsep}{2pt}%
+    \setlength{\parsep}{0pt}%
+  }}{\end{list}}
+\makeatother
+
+
+\begin{document}
+\shorthandoff{"}
+
+\thispagestyle{empty}
+
+	\begin{figure}[ht]
+	   \minipage{0.76\textwidth}
+			\includegraphics[width=5cm]{Logo_UABC.png}
+	   \endminipage
+	   \minipage{0.32\textwidth}
+			\includegraphics[height = 4.5 cm ,width=4.5cm]{logo_FC.jpg}
+		\endminipage
+	\end{figure}
+
+	\begin{center}
+	\vspace{0.8cm}
+	\LARGE
+	UNIVERSIDAD AUT\'ONOMA DE BAJA CALIFORNIA
+
+	\vspace{0.8cm}
+	\LARGE
+	FACULTAD DE CIENCIAS
+
+	\vspace{1.7cm}
+	\Large
+	\textbf{Práctica 1: Procesamiento y análisis de un conjunto de datos. Viajes de Uber y Lyft en Nueva York}
+
+	\vspace{1.3cm}
+	\normalsize
+	PRESENTA \\
+	\vspace{.3cm}
+	\large
+	\textbf{Diego Alejandro Gutiérrez Rios}
+
+	\vspace{1.3cm}
+	\normalsize
+	PROFESOR \\
+	\vspace{.3cm}
+	\large
+	\textbf{Raúl Casillas}
+
+	\vspace{1.3cm}
+	\normalsize
+	ASIGNATURA \\
+	\vspace{.3cm}
+	\large
+	\textbf{Datos Masivos}
+
+	\vspace{1.3cm}
+	2 de diciembre de 2026
+	\end{center}
+
+	\newpage
+
+% =========================================================================
+\section*{1. Introducción y objetivo}
+
+El objetivo de esta práctica es procesar y analizar con Python y Pandas un conjunto de datos público que de verdad sea grande, para identificar sus características, sus problemas de calidad y sus patrones, y al mismo tiempo ver hasta dónde aguanta una herramienta convencional. Escogimos los registros de viajes de Uber y Lyft en Nueva York de 2025, y nos hicimos dos preguntas: ¿cómo se reparte la demanda entre las dos empresas a lo largo del día y de la semana?, y ¿qué parte de la tarifa se queda el conductor? Todo el código y sus resultados están en el notebook \texttt{Practica1\_UberLyft\_372066.ipynb}.
+
+\section*{2. Conjunto de datos}
+
+La Comisión de Taxis y Limusinas de Nueva York (TLC) publica cada mes los viajes de los \textit{High Volume For-Hire Services}, que son las empresas que despachan más de 10,000 viajes al día \citep{tlcdict}{(NYC Taxi and Limousine Commission [TLC], 2025)}. En la práctica son Uber (código \texttt{HV0003}) y Lyft (código \texttt{HV0005}). Cada fila es un viaje con 25 columnas: la empresa, las horas de solicitud, recogida y llegada, las zonas de origen y destino, las millas y segundos del viaje, la tarifa base, los cargos, las propinas y el pago al conductor. Desde 2025 también trae el cargo por viaje de la zona de congestión de Manhattan, que empezó el 5 de enero de 2025 \citep{tlcdict}{(TLC, 2025)}.
+
+Los archivos se publican en formato Parquet \citep{tlcpage}{(TLC, s.f.)}. La Tabla~\ref{tab:meses} muestra lo que medimos de los 3 meses que descargamos. Enero, que es el mes que analizamos completo, pesa 468.3 MB comprimido, pero en un DataFrame de Pandas ocupó 4.06 GB, casi 9 veces más. Por eso este conjunto sí genera la necesidad de hablar de Big Data.
+
+\begin{table}[H]
+\centering
+\caption{Tamaño de los archivos usados (medido en el notebook).}
+\label{tab:meses}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Mes (2025) & Viajes & Columnas & Tamaño en Parquet \\
+\midrule
+Enero & 20,405,666 & 25 & 468.3 MB \\
+Febrero & 19,339,461 & 25 & 440.2 MB \\
+Marzo & 20,536,879 & 25 & 478.5 MB \\
+\midrule
+Total & 60,282,006 & & 1,387.1 MB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{3. Exploración}
+
+Primero intentamos trabajar en Google Colab gratuito, pero la sesión falló con el aviso de que se usó toda la RAM disponible mientras cargábamos y explorábamos enero completo. Por eso corrimos el notebook en una Mac con chip M5 y 16 GB de RAM.
+
+Solo 2 de las 25 columnas tienen nulos (\texttt{originating\_base\_num} y \texttt{on\_scene\_datetime}), las dos con 5,035,135 (24.68\%). Al separarlos por empresa vimos que todos son de Lyft: no llena esas columnas en el 99.7\% de sus viajes, mientras que Uber siempre las llena. Lo que nos dice que no son errores al azar, sino una diferencia en cómo reporta cada empresa. No hay viajes duplicados ni fechas fuera de enero.
+
+En las estadísticas descriptivas, la tarifa base tiene un promedio de 24.27 dólares y una mediana de 18.00, por lo que está cargada a la derecha, con un máximo de 1,420.40 dólares. También aparecieron valores imposibles: 17,204 tarifas en cero o negativas, 313 pagos al conductor negativos, 2,606 viajes de 0 millas, 1,480 de más de 100 millas y 108 de más de 4 horas. Con el criterio de 1.5 veces el rango intercuartílico, 1,369,076 tarifas (6.71\%) son atípicas por pasar de 54.89 dólares, pero no las quitamos, ya que un viaje largo o al aeropuerto sí puede costar eso. Una cosa es un valor atípico y otra un valor imposible.
+
+\section*{4. Limpieza y transformación}
+
+Aplicamos los filtros uno por uno para ver cuánto quitaba cada uno (Tabla~\ref{tab:limpieza}). Nos quedamos con 20,380,297 viajes, el 99.88\% del archivo, lo que confirma que los datos vienen bastante limpios. También encontramos 199,788 viajes (cerca del 1\%) recogidos antes de que se pidieran; no los quitamos, ya que el análisis no usa la hora de solicitud, pero quedan documentados en el notebook.
+
+\begin{table}[H]
+\centering
+\caption{Registros quitados por cada filtro de limpieza.}
+\label{tab:limpieza}
+\small
+\begin{tabular}{llr}
+\toprule
+Filtro & Razón & Quitados \\
+\midrule
+Tarifa base mayor a 0 & Sin tarifa no hay porcentaje para el conductor & 17,204 \\
+Pago al conductor mayor a 0 & Pagos en cero o negativos no son viajes normales & 4,538 \\
+Distancia entre 0 y 100 millas & Sin distancia o con errores de registro & 3,598 \\
+Duración entre 0 s y 4 horas & Mismo criterio & 29 \\
+Empresa, fecha, orden de fechas y duplicados & Validaciones & 0 \\
+\midrule
+Total & & 25,369 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Después creamos las columnas del análisis: el nombre de la empresa, la hora y el día de la semana de la recogida, el porcentaje de la tarifa base que recibe el conductor (\texttt{driver\_pay} entre \texttt{base\_passenger\_fare}) y la tarifa por milla. Para ahorrar memoria nos quedamos con 10 de las 25 columnas (de 4.06 a 1.48 GB) y cambiamos los tipos de dato a otros más chicos, por ejemplo las zonas de 64 a 16 bits (de 2.15 a 1.35 GB).
+
+\section*{5. Análisis y resultados}
+
+\textbf{Demanda.} Uber hizo 15,345,591 viajes (75.3\%) y Lyft 5,034,706 (24.7\%), o sea, 3 de cada 4 viajes son de Uber, con unos 657 mil viajes por día en total. Como enero de 2025 empezó en miércoles y tuvo 5 miércoles, jueves y viernes pero solo 4 de los demás días, dividimos los viajes de cada día de la semana entre las veces que apareció. El sábado tiene más viajes (743,456 en promedio) y el lunes menos (569,457). La Figura~\ref{fig:hora} muestra dos picos en las dos empresas, a las 8:00 y a las 18:00, y un mínimo a las 3:00. La línea de Lyft es más plana y su participación sube de noche: tiene el 26.1\% de los viajes a las 0:00 contra el 23.5\% a las 18:00. Con un filtro de las noches de viernes y sábado vimos lo mismo: esas horas son el 7.6\% de los viajes del mes y ahí Lyft sube al 27.0\%.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figura1_viajes_por_hora.png}
+\caption{Promedio de viajes por día a cada hora, Uber y Lyft (enero 2025).}
+\label{fig:hora}
+\end{figure}
+
+La Figura~\ref{fig:calor} separa los días hábiles del fin de semana. De lunes a viernes hay una franja fuerte a las 8:00 y otra entre las 17:00 y las 19:00, mientras que el sábado y el domingo casi no tienen pico en la mañana. En cambio, el viernes y el sábado siguen muy altos hasta las 23:00, y la demanda continúa en la madrugada siguiente. El momento con más viajes de toda la semana es el sábado a las 19:00, con 47,333 viajes en promedio.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figura2_mapa_calor_dia_hora.png}
+\caption{Promedio de viajes por día de la semana y hora, Uber y Lyft juntos (enero 2025).}
+\label{fig:calor}
+\end{figure}
+
+\textbf{Pago al conductor.} En el total del mes, de cada 100 dólares de tarifa base el conductor recibió 76.7 en Uber y 77.3 en Lyft, casi lo mismo. Hay que tomar en cuenta que la tarifa base no incluye peajes, propinas ni impuestos. En el 13.0\% de los viajes el conductor recibió más que la tarifa base, por lo que el pago no es un porcentaje fijo. La diferencia aparece al separar por distancia (Figura~\ref{fig:conductor}): en viajes cortos (0 a 2 millas, el 36.9\% de los viajes) la mediana para el conductor es de 62.9\% en Uber y 68.4\% en Lyft, y en viajes de más de 10 millas es de 87.7\% en Uber y 80.5\% en Lyft. Lo que nos da que Uber se queda con una parte mayor de los viajes cortos y menor de los largos, y que su porcentaje varía mucho más de un viaje a otro (sus cajas son más anchas). La gráfica usa una muestra aleatoria de 1 millón de viajes, que no cambia la forma de la distribución y se genera mucho más rápido.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figura3_porcentaje_conductor.png}
+\caption{Porcentaje de la tarifa base que recibe el conductor, por distancia y empresa (muestra de 1 millón de viajes, sin valores atípicos).}
+\label{fig:conductor}
+\end{figure}
+
+\section*{6. Límites de Pandas}
+
+Para medir los límites, en una sesión nueva de Python cargamos 1, 2 y 3 meses con todas sus columnas, y después probamos dos alternativas (Tabla~\ref{tab:limites}).
+
+\begin{table}[H]
+\centering
+\caption{Prueba de carga con Pandas (medida en el notebook).}
+\label{tab:limites}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Prueba & Filas & Tiempo & Memoria del DataFrame \\
+\midrule
+Colab gratuito, 1 mes, 25 columnas & 20,405,666 & Falló (sin RAM) & No se pudo medir \\
+Mac, 1 mes, 25 columnas & 20,405,666 & 0.5 s & 4.06 GB \\
+Mac, 2 meses, 25 columnas & 39,745,127 & 3.6 s & 7.91 GB \\
+Mac, 3 meses, 25 columnas & 60,282,006 & 27.7 s & 11.99 GB \\
+Mac, 3 meses, 4 columnas & 60,282,006 & 4.6 s & 2.13 GB \\
+Mac, 3 meses por lotes (1 columna) & 60,282,006 & 0.4 s & +0.2 GB del proceso \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Con el triple de datos el tiempo no se triplicó, sino que se multiplicó por 55 (de 0.5 a 27.7 segundos). Esto porque los 11.99 GB del DataFrame ya no cabían en la RAM libre y el sistema pasó de usar 5.40 GB de \textit{swap} a 13.13 GB, es decir, mandó unos 7.7 GB de memoria al disco. Los tiempos cambian un poco entre corridas (en otra corrida los 3 meses tardaron 20.2 segundos), pero el patrón es el mismo. Las alternativas sí funcionan: leer solo 4 columnas bajó la memoria a 2.13 GB, y procesar por lotes de 1 millón de filas recorrió los 60 millones de viajes casi sin aumentar la memoria.
+
+\section*{7. Reflexión y conclusiones}
+
+El límite principal de Pandas es que trabaja con todos los datos en la memoria de una sola computadora. Con esto, en Colab gratuito no pudimos ni explorar un mes completo, y en una Mac de 16 GB los 3 meses solo cupieron usando el disco como memoria. Las alternativas (menos columnas, tipos más chicos, muestras y lotes) ayudan, pero hay que programarlas a mano, hay que saber de antemano qué columnas se van a usar, y los lotes sirven para conteos y sumas pero se complican para ordenar, unir tablas o calcular medianas. Además, si el proceso se cae a la mitad, hay que empezar de nuevo.
+
+Las tecnologías de procesamiento distribuido como Apache Spark resuelven esto partiendo los datos en particiones que se procesan en paralelo, en los núcleos de una máquina o en varias máquinas, con un mismo motor para consultas, aprendizaje automático y \textit{streaming} \citep{zaharia2016}{(Zaharia et al., 2016)}. En la práctica, Spark hace por nosotros lo que aquí hicimos a mano, y eso es lo que trabajamos en la Práctica 3.
+
+En cuanto a los datos, en enero de 2025 Uber y Lyft hicieron más de 20 millones de viajes en Nueva York, Uber hizo 3 de cada 4, la demanda tiene picos a las 8:00 y a las 18:00 entre semana, y el sábado es el día con más viajes. Los conductores reciben en conjunto cerca del 77\% de la tarifa base en las dos empresas, pero en viajes cortos Uber les paga una parte menor que Lyft y en viajes largos una mayor. Los datos vinieron muy limpios; el verdadero reto fue su tamaño.
+
+\section*{Referencias}
+\begin{itemize}
+\bibentry{tlcdict}{NYC Taxi and Limousine Commission. (2025). \textit{Data dictionary: High volume FHV trip records} (18 de marzo de 2025). \url{https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_hvfhs.pdf}}
+
+\bibentry{tlcpage}{NYC Taxi and Limousine Commission. (s.f.). \textit{TLC trip record data}. \url{https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page}}
+
+\bibentry{zaharia2016}{Zaharia, M., Xin, R. S., Wendell, P., Das, T., Armbrust, M., Dave, A., Meng, X., Rosen, J., Venkataraman, S., Franklin, M. J., Ghodsi, A., Gonzalez, J., Shenker, S., \& Stoica, I. (2016). Apache Spark: A unified engine for big data processing. \textit{Communications of the ACM, 59}(11), 56--65. \url{https://doi.org/10.1145/2934664}}
+\end{itemize}
+
+\end{document}

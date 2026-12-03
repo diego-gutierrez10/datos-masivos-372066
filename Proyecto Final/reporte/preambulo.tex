@@ -1,0 +1,49 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,mexico]{babel}
+\usepackage{upquote}
+\usepackage[top=2.1cm,bottom=2.1cm,left=2.4cm,right=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
+\usepackage[colorlinks=true, citecolor=black, linkcolor=black, urlcolor=blue]{hyperref}
+\makeatletter\g@addto@macro{\UrlBreaks}{\UrlOrds}\makeatother % URLs largos pueden partirse
+\Urlmuskip=0mu plus 2mu % Deja estirar las URLs para que no se salgan del margen
+% Citas inline con hyperlink al apartado de bibliografía
+% Uso: \citep{key}{(Autor, año)}   /   \citet{key}{Autor (año)}
+\newcommand{\citep}[2]{\hyperlink{cite.#1}{#2}}
+\newcommand{\citet}[2]{\hyperlink{cite.#1}{#2}}
+% Item de bibliografía: bullet + ancla invisible para el hyperlink
+\newcommand{\bibentry}[2]{\item\hypertarget{cite.#1}{}#2}
+\linespread{1.0}
+\setlength{\parskip}{3pt plus 1pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Datos Masivos}
+\fancyfoot[C]{\thepage}
+\fancyfoot[R]{Diego A. Gutiérrez - 372066}
+\makeatletter
+\renewenvironment{itemize}{%
+  \begin{list}{\labelitemi}{%
+    \setlength{\topsep}{3pt}%
+    \setlength{\partopsep}{0pt}%
+    \setlength{\itemsep}{2pt}%
+    \setlength{\parsep}{0pt}%
+  }}{\end{list}}
+\makeatother
+
+
+\begin{document}
+\shorthandoff{"}
+
+\thispagestyle{empty}
